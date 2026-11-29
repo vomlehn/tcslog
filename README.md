@@ -457,19 +457,27 @@ so what the README says is also what docs.rs shows. That needs a tool
 cargo install cargo-rdme
 ```
 
-There are also two documents under `docs/`, and they are easy to confuse.
+There are also two documents under `docs/`, listed in
+[its index](docs/index.html), and they are easy to confuse.
 
 `docs/manual.rst` is the user guide: what the library does, how to call it,
-and how it behaves. `make -C docs` renders it to `docs/manual.html`.
+and how it behaves. `make -C docs` renders it to
+[`docs/manual.html`](docs/manual.html).
 
-`docs/design.rst` is the specification. The sources were originally
+`docs/design.rst` is the specification, rendered to
+[`docs/design.html`](docs/design.html). The sources were originally
 generated from it as a Claude Code prompt, which is where its old name,
 `docs/tcslog-prompt.rst`, came from, but it no longer generates anything;
 it is read rather than run. Both documents are now maintained by hand, and
 a change in behaviour belongs in both.
 
 `docs/tcslog-prompt.rst` is a deprecated stub that records the rename and
-nothing else.
+nothing else ([`docs/tcslog-prompt.html`](docs/tcslog-prompt.html)).
+
+Each package has the page crates.io or PyPI shows, made from its README:
+[the `tcslog` crate](tcslog/index.html), from `tcslog/README.md`, and
+[the `tcslog` Python package](tcslog-py/index.html), from
+`tcslog-py/README.md`.
 
 Making Changes
 --------------

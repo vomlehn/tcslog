@@ -154,9 +154,24 @@ index.html: README.md
 		--metadata toc-title="Table of Contents" \
 		--metadata pagetitle=tcslog README.md -o index.html
 
-# Every page committed beside its source: the top page, and the documents.
+# The pages crates.io and PyPI show, each made from the package's README:
+# the crate's, generated from its doc comment, and the Python package's
+tcslog/index.html: tcslog/README.md
+	pandoc --standalone --shift-heading-level-by=-1 --toc --toc-depth=3 \
+		--metadata toc-title="Table of Contents" \
+		--metadata pagetitle="tcslog: the crate" tcslog/README.md \
+		-o tcslog/index.html
+
+tcslog-py/index.html: tcslog-py/README.md
+	pandoc --standalone --shift-heading-level-by=-1 --toc --toc-depth=3 \
+		--metadata toc-title="Table of Contents" \
+		--metadata pagetitle="tcslog: the Python package" \
+		tcslog-py/README.md -o tcslog-py/index.html
+
+# Every page committed beside its source: the top page, the packages'
+# pages, and the documents.
 .PHONY: html
-html: index.html docs		## Build index.html and the HTML documents
+html: index.html tcslog/index.html tcslog-py/index.html docs	## Build index.html and the HTML documents
 
 # Run tests
 .PHONY: test

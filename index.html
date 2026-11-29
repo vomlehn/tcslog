@@ -663,19 +663,27 @@ README says is also what docs.rs shows. That needs a tool
 <code>cargo</code> does not ship:</p>
 <div class="sourceCode" id="cb19"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> install cargo-rdme</span></code></pre></div>
-<p>There are also two documents under <code>docs/</code>, and they are
-easy to confuse.</p>
+<p>There are also two documents under <code>docs/</code>, listed in <a
+href="docs/index.html">its index</a>, and they are easy to confuse.</p>
 <p><code>docs/manual.rst</code> is the user guide: what the library
 does, how to call it, and how it behaves. <code>make -C docs</code>
-renders it to <code>docs/manual.html</code>.</p>
-<p><code>docs/design.rst</code> is the specification. The sources were
-originally generated from it as a Claude Code prompt, which is where its
-old name, <code>docs/tcslog-prompt.rst</code>, came from, but it no
-longer generates anything; it is read rather than run. Both documents
-are now maintained by hand, and a change in behaviour belongs in
-both.</p>
+renders it to <a
+href="docs/manual.html"><code>docs/manual.html</code></a>.</p>
+<p><code>docs/design.rst</code> is the specification, rendered to <a
+href="docs/design.html"><code>docs/design.html</code></a>. The sources
+were originally generated from it as a Claude Code prompt, which is
+where its old name, <code>docs/tcslog-prompt.rst</code>, came from, but
+it no longer generates anything; it is read rather than run. Both
+documents are now maintained by hand, and a change in behaviour belongs
+in both.</p>
 <p><code>docs/tcslog-prompt.rst</code> is a deprecated stub that records
-the rename and nothing else.</p>
+the rename and nothing else (<a
+href="docs/tcslog-prompt.html"><code>docs/tcslog-prompt.html</code></a>).</p>
+<p>Each package has the page crates.io or PyPI shows, made from its
+README: <a href="tcslog/index.html">the <code>tcslog</code> crate</a>,
+from <code>tcslog/README.md</code>, and <a
+href="tcslog-py/index.html">the <code>tcslog</code> Python package</a>,
+from <code>tcslog-py/README.md</code>.</p>
 <h1 id="making-changes">Making Changes</h1>
 <p>Changes were originally made from a single “master” Claude prompt.
 They are now made directly, whether by hand or by using Claude.</p>

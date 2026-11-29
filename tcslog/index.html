@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>tcslog: the crate</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">tcslog</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<h2 id="toc-title">Table of Contents</h2>
+<ul>
+<li><a href="#advantages-in-normal-operation"
+id="toc-advantages-in-normal-operation">Advantages in normal
+operation</a></li>
+<li><a href="#advantages-when-things-go-wrong"
+id="toc-advantages-when-things-go-wrong">Advantages when things go
+wrong</a></li>
+<li><a href="#setup" id="toc-setup">Setup</a></li>
+<li><a href="#writing" id="toc-writing">Writing</a></li>
+<li><a href="#reading" id="toc-reading">Reading</a></li>
+<li><a href="#record-formats" id="toc-record-formats">Record
+formats</a></li>
+<li><a href="#tools" id="toc-tools">Tools</a></li>
+<li><a href="#calling-from-cc" id="toc-calling-from-cc">Calling from
+C/C++</a></li>
+<li><a href="#calling-from-python-3"
+id="toc-calling-from-python-3">Calling from Python 3</a></li>
+<li><a href="#documentation"
+id="toc-documentation">Documentation</a></li>
+<li><a href="#see-also" id="toc-see-also">See also</a></li>
+<li><a href="#license" id="toc-license">License</a></li>
+</ul>
+</nav>
+<!-- cargo-rdme start -->
+<p>Tcslog, the TCS Onboard Log, is flight software. It stores telemetry
+on board a vehicle that cannot send it home as it is produced.
+Spacecraft, autonomous underwater vehicles, buoys, and balloons all
+spend long stretches out of contact, and all of them have a storage
+budget fixed long before launch. Tcslog is built for that situation: it
+keeps telemetry in a form that can be handed down in small pieces
+whenever a link appears, and it keeps it in a form that still yields
+most of its contents after part of the storage has gone bad.</p>
+<p>Tcslog supports three languages: <strong>Rust</strong>,
+<strong>C/C++</strong>, and <strong>Python 3</strong>. This crate is the
+Rust interface. The code producing telemetry on such a vehicle is often
+C or C++, so <code>tcslogc</code>, in the same repository, presents the
+library as a C ABI with a header that compiles as either – see
+<em>Calling from C/C++</em> below – and <code>tcslog-py</code> presents
+that same ABI to Python 3 – see <em>Calling from Python 3</em>. All
+three offer the same operations under the same names, and a log written
+from any one reads in the other two.</p>
+<p>Work is under way on using Tcslog with NASA’s core Flight System
+(cFS) and JPL’s F´ (F Prime): the plan is in tcspecial’s <a
+href="https://github.com/vomlehn/tcspecial/blob/main/docs/third-party.rst"><code>docs/third-party.rst</code></a>.</p>
+<p>That work is in progress: none of it is built yet.</p>
+<p>A Tcslog log is a directory of <em>segment files</em>. Each one is at
+most a size the caller chooses, and its name is a caller-chosen prefix
+and suffix wrapped around a <code>SegId</code>. Records are appended to
+the file being written; when it is full, Tcslog hands it to a function
+the caller supplied and opens the next one.</p>
+<p>Records are written with <code>LogWrite</code> and read with
+<code>LogRead</code>.</p>
+<h1 id="advantages-in-normal-operation">Advantages in normal
+operation</h1>
+<p><strong>The storage a log occupies is known in advance.</strong> The
+writer fills a segment file to exactly the maximum and continues the
+record in the next one, so nothing is padded and no file is left short
+of its own accord. Two kinds are short because the writer stopped rather
+than because it rolled: the file currently being written, and the file
+that ended each earlier session. Every other file is exactly the maximum
+size, so the number of files times that size is the space a log
+occupies, and is an upper bound on it in every case. A mission can
+commit a storage budget to telemetry and know it will be honoured.</p>
+<p><strong>Data leaves in small pieces.</strong> Telemetry is handed
+over a file at a time, as each one fills, rather than as one growing
+file that must be sent whole. A pass over a ground station that is too
+short for the whole log is still long enough for some of it, and what
+has already gone down is a set of files that can simply be skipped.</p>
+<p><strong>No allocation once running.</strong> Writing a record and
+reading a record allocate nothing, so a Tcslog log can be written and
+read on a system with a fixed memory budget and no heap to grow. Records
+are read into a buffer the caller owns, and the internal buffers a
+segment file name and path need are reserved once and reused, so even
+rolling from one segment file to the next allocates nothing.</p>
+<p>The exceptions are all operations a caller asks for explicitly, and
+each says so where it is described: opening, where
+<code>LogRead::new</code> and <code>LogWrite::new</code> reserve those
+buffers and enumerate the directory, which no platform offers without
+allocating; <code>LogWrite::clear</code>, which enumerates it again;
+<code>LogRead::iter</code>, whose records own their payloads;
+<code>LogRead::take_opened_headers</code>; <code>format_timestamp</code>
+and <code>record_trailer</code>, which render for display and return a
+<code>String</code>; and an I/O error the operating system reports,
+which may carry an allocated description. The C/C++ binding adds only
+the handle each open returns, and the Python 3 interface what Python
+itself allocates for every object; both document theirs.</p>
+<p><strong>Metadata only where it is wanted.</strong> Three record
+layouts are offered, from one that stores payload bytes and nothing else
+to one that stamps every record with the time it was written and its
+position in the run. The cost of the metadata is paid only by the logs
+that use it. See <a href="#record-formats">Record formats</a>.</p>
+<p><strong>The caller decides what durability costs.</strong> Two
+callbacks decide how hard Tcslog works to get bytes onto stable storage:
+one runs after every record, and one runs when a segment file fills. A
+log that must survive an unplanned reset can flush at every record; one
+that must keep up with a fast sensor need not.</p>
+<h1 id="advantages-when-things-go-wrong">Advantages when things go
+wrong</h1>
+<p>Stored telemetry gets damaged. A sector goes bad, a file is lost in a
+reset part way through a write, a copy off the vehicle drops a file.
+What distinguishes Tcslog is what a reader can still do with the
+remains.</p>
+<p><strong>Damage is contained.</strong> Splitting a log into segment
+files puts a bound on what any single failure costs: the records in the
+damaged file, and at most one more that happened to straddle its
+boundary. Everything else in the log still reads. The bound is a choice
+the caller makes, because the segment file size is a parameter: smaller
+files mean less telemetry lost per failure.</p>
+<p><strong>The reader recovers by itself.</strong> On finding a file
+missing, unreadable, or cut short, the reader gives up the record it was
+in the middle of, finds the start of the next whole record in the first
+file that opens cleanly, and carries on. It does not stop, and it does
+not need to be reset. The only thing that ends a read is running out of
+files.</p>
+<p><strong>Losses are reported, not hidden.</strong> A reader that
+quietly returned a smaller log would be worse than one that failed,
+because nothing downstream would know that the gap in the telemetry was
+a gap rather than a quiet spell. Tcslog reports every loss it finds, and
+reports how many files’ worth went missing. Losses that fall exactly on
+a record boundary are caught too, which is the case a naive reader
+misses entirely: both sides of such a gap look perfectly ordinary.</p>
+<p><strong>Nothing is invented.</strong> The reader will not stitch
+bytes from either side of a gap into a record and hand it over. Where
+the surviving bytes cannot be shown to be one record, the record is
+reported lost. A plausible-looking record that was never written is a
+worse outcome than a missing one, because it cannot be told from real
+telemetry.</p>
+<p><strong>Partial records are still telemetry.</strong> Bytes that
+reached the caller before a gap are real measurements, and are handed
+over rather than discarded, marked so that a record cut short cannot be
+mistaken for a whole one.</p>
+<p><strong>A renamed or copied file is still readable.</strong> Each
+segment file carries its own identity, so a file that has been renamed,
+or copied out of its directory, can still be identified and its contents
+examined.</p>
+<h1 id="setup">Setup</h1>
+<p>Two things have to be in place before a log can be written. Neither
+is needed to read one, so a program that only reads can take the crate
+with <code>default-features = false</code> and skip this section.</p>
+<p><strong>The real-time clock must hold the correct time.</strong> A
+writer reads it once, when it is constructed, pairs it with the
+monotonic clock, and measures every segment identifier and record
+timestamp from that pairing – which is what keeps identifiers in
+creation order when NTP or an operator steps the real-time clock
+backwards. Because it is read once, a correction arriving later does not
+reach the identifiers already minted, so a clock that does not read
+later than the UNIX epoch, which is what an unset clock reads on most
+systems, is refused with <code>LogError::ClockError</code> rather than
+used.</p>
+<p><strong><code>TIMER_RESOLUTION</code> must be set when building with
+the <code>write</code> feature.</strong> It is how finely this machine’s
+clock advances, in nanoseconds, and nothing guesses it: left unset the
+crate still builds, but opening a log reports
+<code>LogError::TimerResolutionZero</code>. Set it in
+<code>.cargo/config.toml</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[env]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">TIMER_RESOLUTION</span> <span class="op">=</span> <span class="st">&quot;1&quot;</span></span></code></pre></div>
+<p>or on the command line, as
+<code>TIMER_RESOLUTION=1 cargo build</code>.</p>
+<p>It need not be exact. A writer that finds the value too small doubles
+it, goes on doubling until a segment file name is free, and keeps what
+it arrived at; the figure in force is reported back, and is the one to
+build with next time. So starting at <code>1</code> and reading it back
+is a fine way to find it.</p>
+<p>Both requirements, and the reasoning behind them, are set out at
+length in the user manual, <code>docs/manual.rst</code> in <a
+href="https://github.com/vomlehn/tcslog">the repository</a>.</p>
+<h1 id="writing">Writing</h1>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode rust"><code class="sourceCode rust"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">use</span> <span class="pp">tcslog::</span><span class="op">{</span>Format<span class="op">,</span> LogWrite<span class="op">,</span> SEGMENT_FILE_HEADER_LEN<span class="op">};</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> <span class="kw">mut</span> log <span class="op">=</span> <span class="pp">LogWrite::</span>new(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;/var/telemetry&quot;</span><span class="op">,</span>                 <span class="co">// an existing directory</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;seg-&quot;</span><span class="op">,</span>                           <span class="co">// file name prefix</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;.tcslog&quot;</span><span class="op">,</span>                        <span class="co">// file name suffix</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    SEGMENT_FILE_HEADER_LEN <span class="op">+</span> <span class="dv">65_536</span><span class="op">,</span> <span class="co">// bytes per segment file</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="pp">Format::</span>VariableTsRc<span class="op">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    ()<span class="op">,</span>                               <span class="co">// no callbacks; see below</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)<span class="op">?;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>log<span class="op">.</span>write_str(<span class="st">&quot;attitude nominal&quot;</span>)<span class="op">?;</span></span></code></pre></div>
+<p><code>WriteCallbacks</code> is where a filled segment file leaves
+this library’s care. It is a trait: implement it on whatever your
+callbacks need to reach – a radio handle, a queue of files awaiting a
+downlink pass, a counter – and the writer owns that and lends it back on
+every call. <code>&amp;mut handler</code> may be passed in place of the
+handler itself, which leaves it with the caller to read once the log is
+closed, and <code>()</code> implements the trait for no callbacks at
+all.</p>
+<p><code>send</code> is the one method you must write. It is called with
+the path of each filled segment file and must leave no file of that name
+behind – compress it, downlink it, or rename it out of the log’s naming
+pattern. A log that never sends fills its directory, which is why not
+sending is <code>()</code> rather than a default.</p>
+<h1 id="reading">Reading</h1>
+<p>Reading needs no timer resolution, so a program that only reads can
+take the crate without its default features:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode toml"><code class="sourceCode toml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[dependencies]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">tcslog</span> <span class="op">=</span> <span class="op">{ </span><span class="dt">version</span><span class="op"> =</span> <span class="st">&quot;0.6&quot;</span><span class="op">, </span><span class="dt">default-features</span><span class="op"> =</span> <span class="cn">false</span><span class="op"> }</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode rust"><code class="sourceCode rust"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">use</span> <span class="pp">tcslog::</span><span class="op">{</span>LogError<span class="op">,</span> LogRead<span class="op">,</span> Meta<span class="op">,</span> RecSize<span class="op">};</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> <span class="kw">mut</span> log <span class="op">=</span> <span class="pp">LogRead::</span>new(<span class="st">&quot;/var/telemetry&quot;</span><span class="op">,</span> <span class="st">&quot;seg-&quot;</span><span class="op">,</span> <span class="st">&quot;.tcslog&quot;</span>)<span class="op">?;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> <span class="kw">mut</span> buf <span class="op">=</span> [<span class="dv">0u8</span><span class="op">;</span> <span class="dv">4096</span>]<span class="op">;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">loop</span> <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> log<span class="op">.</span>read(<span class="op">&amp;</span><span class="kw">mut</span> buf) <span class="op">{</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="cn">Ok</span>(result) <span class="op">=&gt;</span> handle(<span class="op">&amp;</span>buf[<span class="op">..</span>result<span class="op">.</span>n <span class="kw">as</span> <span class="dt">usize</span>]<span class="op">,</span> result<span class="op">.</span>meta)<span class="op">,</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="cn">Err</span>(<span class="pp">LogError::</span>Eof) <span class="op">=&gt;</span> <span class="cf">break</span><span class="op">,</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Writing was interrupted here; record numbering restarts.</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="cn">Err</span>(<span class="pp">LogError::</span>SessionEnd) <span class="op">=&gt;</span> <span class="cf">continue</span><span class="op">,</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Telemetry was lost. `lost` files are missing, and the</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        <span class="co">// first `n` bytes are real telemetry from a record that was</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="co">// cut short.</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        <span class="cn">Err</span>(<span class="pp">LogError::</span>ReadTruncated <span class="op">{</span> lost<span class="op">,</span> n <span class="op">}</span>) <span class="op">=&gt;</span> note_loss(lost<span class="op">,</span> n)<span class="op">,</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="cn">Err</span>(e) <span class="op">=&gt;</span> <span class="cf">return</span> <span class="cn">Err</span>(e)<span class="op">,</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The rule is: read again until <code>LogError::Eof</code>. Every other
+outcome is news about the telemetry, not a failure of the reader.</p>
+<h1 id="record-formats">Record formats</h1>
+<ul>
+<li><code>Fixed(n)</code>: no per-record overhead. Stores the payload,
+of exactly <code>n</code> bytes.</li>
+<li><code>VariableSimple</code>: 4 bytes per record. Stores a length,
+then the payload, of that many bytes.</li>
+<li><code>VariableTsRc</code>: 18 bytes per record. Stores a length, a
+timestamp and a 48-bit record number, then the payload, of that many
+bytes.</li>
+</ul>
+<h1 id="tools">Tools</h1>
+<p><a
+href="https://github.com/vomlehn/tcslog-tools"><code>tcslog-tools</code></a>
+provides <code>tcslog-dump</code>, which prints a log, and
+<code>tcslog-dumphdr</code>, which prints one segment file’s header
+without consulting its name – for files renamed or copied out of their
+directory.</p>
+<h1 id="calling-from-cc">Calling from C/C++</h1>
+<p><code>tcslogc</code>, in the same repository, presents these two
+interfaces as a C ABI: <code>tcslog_write_open</code> and
+<code>tcslog_write_record</code> for writing,
+<code>tcslog_read_open</code> and <code>tcslog_read_record</code> for
+reading, with every function returning a status and every result written
+through an out-parameter. Its header, <code>tcslogc.h</code>, compiles
+as C and as C++, and is tested as both; <code>tcslogc.hpp</code>
+presents the same interface to C++ as classes named as here, needing no
+exceptions, RTTI, or heap. <code>make install</code> installs the header
+and the libraries as a package under <code>/opt/tcs</code>, and
+<code>make install-files</code> copies them under a prefix of your
+choosing. A log written from C or C++ and one written from Rust are the
+same log; the stored format does not depend on which side wrote it.</p>
+<h1 id="calling-from-python-3">Calling from Python 3</h1>
+<p><code>tcslog-py</code>, in the same repository, is a Python 3
+package, <code>tcslog</code>, with the classes and methods named here –
+<code>LogWrite</code>, <code>LogRead</code>,
+<code>WriteCallbacks</code>, <code>Format</code>, <code>Meta</code>,
+<code>ReadResult</code>, <code>Record</code>, and a
+<code>LogError</code> subclass for each variant of
+<code>LogError</code>. It is pure Python over <code>ctypes</code>,
+calling the C ABI’s shared library, so it needs nothing compiled beyond
+that library. <code>make install</code> installs it with the C/C++
+binding.</p>
+<h1 id="documentation">Documentation</h1>
+<ul>
+<li><a href="https://vomlehn.github.io/tcslog/docs/manual.html">The
+tcslog manual</a> is the full user guide, including the theory of
+operation.</li>
+<li><a href="https://vomlehn.github.io/tcslog/docs/design.html">The
+tcslog design</a> is the specification the library is held to.</li>
+</ul>
+<p>Their sources are <code>docs/manual.rst</code> and
+<code>docs/design.rst</code> in <a
+href="https://github.com/vomlehn/tcslog">the repository</a>.</p>
+<h1 id="see-also">See also</h1>
+<ul>
+<li><a href="https://vomlehn.github.io/tcslog/docs/manual.html">The
+tcslog manual</a>: what the library does, how to call it, and how it
+behaves, with the theory of operation.</li>
+<li><a href="https://vomlehn.github.io/tcslog/docs/design.html">The
+tcslog design</a>: the specification the library is held to.</li>
+<li><a href="https://crates.io/crates/tcslog-tools">tcslog-tools</a>:
+command-line tools for inspecting segment files.</li>
+<li><a href="https://vomlehn.github.io/tcspecial/">TCSpecial</a>: flight
+software that relays commands and telemetry between an operations center
+and a vehicle’s devices; tcslog is one of the TCS projects around
+it.</li>
+</ul>
+<h1 id="license">License</h1>
+<p>Licensed under either of Apache License, Version 2.0 or the MIT
+license, at your option. Unless you explicitly state otherwise, any
+contribution intentionally submitted for inclusion in the work by you,
+as defined in the Apache-2.0 license, shall be dual licensed as above,
+without any additional terms or conditions.</p>
+<!-- cargo-rdme end -->
+</body>
+</html>

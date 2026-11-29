@@ -294,6 +294,9 @@ Their sources are `docs/manual.rst` and `docs/design.rst` in
   the specification the library is held to.
 - [tcslog-tools](https://crates.io/crates/tcslog-tools): command-line tools
   for inspecting segment files.
+- [TCSpecial](https://vomlehn.github.io/tcspecial/): flight software that
+  relays commands and telemetry between an operations center and a
+  vehicle's devices; tcslog is one of the TCS projects around it.
 
 ## License
 
