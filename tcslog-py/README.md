@@ -55,6 +55,22 @@ a vehicle, it can be sent and taken out of the log. A reader reads until
 on after them. The record buffer is allocated once and used for every
 read.
 
+## License
+
+Licensed under either of the Apache License, Version 2.0
+(<http://www.apache.org/licenses/LICENSE-2.0>) or the MIT license
+(<http://opensource.org/licenses/MIT>), at your option.
+
+## Deliverables
+
+- **PyPI:**
+  - `tcslog`, the Python 3 interface to tcslog: `LogWrite`, `LogRead` and
+    the rest, pure Python over `ctypes` (not yet published). Needs:
+    - Python 3.8 or later: the system; not supplied.
+    - `libtcslogc`, tcslog's C library: the `tcslog` rpm or deb, or
+      tcslog's `make install`; not supplied by pip.
+    - to build from source, setuptools 61 or later: PyPI; pip fetches it.
+
 ## See also
 
 - [tcslog](https://crates.io/crates/tcslog): the library, in Rust, that
@@ -66,9 +82,3 @@ read.
 - [TCSpecial](https://vomlehn.github.io/tcspecial/): flight software that
   relays commands and telemetry between an operations center and a
   vehicle's devices; tcslog is one of the TCS projects around it.
-
-## License
-
-Licensed under either of the Apache License, Version 2.0
-(<http://www.apache.org/licenses/LICENSE-2.0>) or the MIT license
-(<http://opensource.org/licenses/MIT>), at your option.

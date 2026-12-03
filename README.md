@@ -499,3 +499,83 @@ at your option.
 Unless you explicitly state otherwise, any contribution intentionally submitted
 for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
 dual licensed as above, without any additional terms or conditions.
+
+Deliverables
+------------
+- **crates.io:**
+  - [`tcslog`](https://crates.io/crates/tcslog), the Onboard Log as a Rust
+    library: `LogWrite` and `LogRead`, which write a log of segment files
+    and read it back, recovering from lost or damaged segments. Needs:
+    - a Rust toolchain, 1.75 or later: [rustup](https://rustup.rs) or the
+      system; not supplied.
+    - `thiserror`: crates.io; Cargo fetches it.
+  - `tcslogc`, the C ABI over `tcslog`, which `libtcslogc` and its
+    headers are built from (not yet published). Needs:
+    - a Rust toolchain, 1.75 or later: [rustup](https://rustup.rs) or the
+      system; not supplied.
+    - `tcslog`, the same version: this repository; Cargo builds it.
+  - `tcslog-gen`, the `tcslog-gen` command, a verification tool that
+    writes chains of segment files to test readers with (not yet
+    published). Needs:
+    - a Rust toolchain, 1.75 or later: [rustup](https://rustup.rs) or the
+      system; not supplied.
+    - `tcslog`, the same version: this repository; Cargo builds it.
+    - `clap`: crates.io; Cargo fetches it.
+- **rpm:**
+  - `tcslog`, the operational code, under `/opt/tcs`: the headers
+    `tcslogc.h` and `tcslogc.hpp`, `libtcslogc.so.1`, `libtcslogc.a`,
+    `tcslogc.pc`, the `tcslog` Python 3 package and the documentation
+    (0.6.0, which held `tcslog-gen` too, is on
+    [GitHub](https://github.com/vomlehn/tcslog/releases/tag/v0.6.0)). Needs:
+    - the C library and `libgcc_s`: the distribution; installed with it.
+    - Python 3, for its Python package: the distribution; not named, so not
+      installed.
+  - `tcslog-gen`, a verification tool, and the examples: the
+    `tcslog-gen` command, `tcslog-gen-links`, which links it into
+    `/usr/local/bin`, and the examples of tcslog in Rust, C, C++ and Python
+    (not yet published). Needs:
+    - the C library and `libgcc_s`: the distribution; installed with it.
+    - `tcslog`, for the examples: built with it; recommended, so installed
+      unless weak dependencies are off.
+    - Python 3, for the examples: the distribution; recommended, so
+      installed unless weak dependencies are off.
+- **deb:**
+  - `tcslog`, the operational code, under `/opt/tcs`: the headers
+    `tcslogc.h` and `tcslogc.hpp`, `libtcslogc.so.1`, `libtcslogc.a`,
+    `tcslogc.pc`, the `tcslog` Python 3 package and the documentation
+    (0.6.0, which held `tcslog-gen` too, is on
+    [GitHub](https://github.com/vomlehn/tcslog/releases/tag/v0.6.0)). Needs:
+    - `libc6` and `libgcc-s1`: the distribution; installed with it.
+    - `python3`, for its Python package: the distribution; recommended,
+      so installed unless recommends are off.
+  - `tcslog-gen`, a verification tool, and the examples: the
+    `tcslog-gen` command, `tcslog-gen-links`, which links it into
+    `/usr/local/bin`, and the examples of tcslog in Rust, C, C++ and Python
+    (not yet published). Needs:
+    - `libc6` and `libgcc-s1`: the distribution; installed with it.
+    - `tcslog`, for the examples: built with it; recommended, so installed
+      unless recommends are off.
+    - `python3`, for the examples: the distribution; recommended, so
+      installed unless recommends are off.
+- **PyPI:**
+  - `tcslog`, the Python 3 interface to tcslog: `LogWrite`, `LogRead` and
+    the rest, pure Python over `ctypes` (not yet published). Needs:
+    - Python 3.8 or later: the system; not supplied.
+    - `libtcslogc`, tcslog's C library: the `tcslog` rpm or deb, or
+      tcslog's `make install`; not supplied by pip.
+    - to build from source, setuptools 61 or later: PyPI; pip fetches it.
+
+See also
+--------
+- [The tcslog manual](https://vomlehn.github.io/tcslog/docs/manual.html):
+  what the library does, how to call it, and how it behaves.
+- [The tcslog design](https://vomlehn.github.io/tcslog/docs/design.html):
+  the specification the library is held to.
+- The package pages, as crates.io and PyPI show them:
+  [tcslog](https://vomlehn.github.io/tcslog/tcslog/index.html) (crate) and
+  [tcslog](https://vomlehn.github.io/tcslog/tcslog-py/index.html) (PyPI).
+- [tcslog-tools](https://vomlehn.github.io/tcslog-tools/): the
+  `tcslog-dump` and `tcslog-dumphdr` commands, which read a log.
+- [TCSpecial](https://vomlehn.github.io/tcspecial/): flight software that
+  relays commands and telemetry between an operations center and a
+  vehicle's devices; tcslog is one of the TCS projects around it.
