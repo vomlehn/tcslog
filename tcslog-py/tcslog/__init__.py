@@ -1,5 +1,5 @@
 """Python 3 interface to tcslog, the TCS Onboard Log, a segmented telemetry
-log.
+log for on-vehicle logging in adverse conditions.
 
 This module presents the same interface as the Rust crate and the C/C++
 binding, through :mod:`ctypes` over ``libtcslogc``, the shared library

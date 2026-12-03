@@ -248,10 +248,10 @@
 </nav>
 <p>The Python 3 interface to <a
 href="https://crates.io/crates/tcslog">tcslog</a>, the TCS Onboard Log:
-flight software that stores telemetry in a log of fixed-size segment
-files, for systems whose storage is bounded, and recovers what it can
-after a crash or a lost file. It is being integrated with NASA’s cFS and
-JPL’s F´ (F Prime).</p>
+flight software for on-vehicle logging in adverse conditions, which
+stores telemetry in a log of fixed-size segment files, for systems whose
+storage is bounded, and recovers what it can after a crash or a lost
+file. It is being integrated with NASA’s cFS and JPL’s F´ (F Prime).</p>
 <p>The package gives <code>LogWrite</code>, <code>LogRead</code>,
 <code>WriteCallbacks</code> and the rest, named as in Rust, with each of
 tcslog’s errors an exception class. It is pure Python over
@@ -275,22 +275,24 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a hr
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>handler <span class="op">=</span> tcslog.WriteCallbacks()</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> tcslog.LogWrite(</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;log&quot;</span>, <span class="st">&quot;seg-&quot;</span>, <span class="st">&quot;.tcslog&quot;</span>,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    tcslog.segment_file_header_len() <span class="op">+</span> <span class="dv">4096</span>,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    tcslog.Format.VARIABLE_TS_RC,</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    handler,</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> w:</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    w.write_str(<span class="st">&quot;batt=24.07V temp=-39C&quot;</span>)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>buf <span class="op">=</span> <span class="bu">bytearray</span>(<span class="dv">256</span>)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> tcslog.LogRead(<span class="st">&quot;log&quot;</span>, <span class="st">&quot;seg-&quot;</span>, <span class="st">&quot;.tcslog&quot;</span>) <span class="im">as</span> r:</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>            res <span class="op">=</span> r.read(buf)</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> tcslog.Eof:</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> tcslog.SessionEnd:</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span></code></pre></div>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;log&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;seg-&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;.tcslog&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    tcslog.segment_file_header_len() <span class="op">+</span> <span class="dv">4096</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    tcslog.Format.VARIABLE_TS_RC,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    handler,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> w:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    w.write_str(<span class="st">&quot;batt=24.07V temp=-39C&quot;</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>buf <span class="op">=</span> <span class="bu">bytearray</span>(<span class="dv">256</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> tcslog.LogRead(<span class="st">&quot;log&quot;</span>, <span class="st">&quot;seg-&quot;</span>, <span class="st">&quot;.tcslog&quot;</span>) <span class="im">as</span> r:</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>            res <span class="op">=</span> r.read(buf)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> tcslog.Eof:</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> tcslog.SessionEnd:</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span></code></pre></div>
 <p>A writer’s callbacks are told when a segment file fills, so that, as
 on a vehicle, it can be sent and taken out of the log. A reader reads
 until <code>Eof</code>; the other exceptions it raises, such as
