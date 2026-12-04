@@ -1,5 +1,5 @@
 # tcslog
-Flight software: the TCS Onboard Log, a small segmented telemetry log library for storage-bounded systems with error recovery
+Flight software: the TCS Onboard Log, for on-vehicle logging in adverse conditions -- a small segmented telemetry log library for storage-bounded systems, which recovers what it can from lost or damaged storage
 
 Summary
 =======

@@ -15,8 +15,8 @@ name = "tcslog"
 version = "0.7.0"
 description = """\
 Python 3 interface to tcslog, segmented telemetry log flight software for \
-storage-bounded systems, being integrated with NASA's cFS and JPL's \
-F Prime"""
+on-vehicle logging in adverse conditions, being integrated with NASA's \
+cFS and JPL's F Prime"""
 license = { text = "MIT OR Apache-2.0" }
 requires-python = ">=3.8"
 readme = "README.md"

@@ -1,6 +1,7 @@
 # tcslog for Python 3
 The Python 3 interface to [tcslog](https://crates.io/crates/tcslog), the
-TCS Onboard Log: flight software that stores telemetry in a log of
+TCS Onboard Log: flight software for on-vehicle logging in adverse
+conditions, which stores telemetry in a log of
 fixed-size segment files, for systems whose storage is bounded, and
 recovers what it can after a crash or a lost file. It is being
 integrated with NASA's cFS and JPL's F´ (F Prime).
@@ -29,9 +30,14 @@ it was installed into, then on the loader's path (`LD_LIBRARY_PATH`).
 import tcslog
 
 handler = tcslog.WriteCallbacks()
-size = tcslog.segment_file_header_len() + 4096
-fmt = tcslog.Format.VARIABLE_TS_RC
-with tcslog.LogWrite("log", "seg-", ".tcslog", size, fmt, handler) as w:
+with tcslog.LogWrite(
+    "log",
+    "seg-",
+    ".tcslog",
+    tcslog.segment_file_header_len() + 4096,
+    tcslog.Format.VARIABLE_TS_RC,
+    handler,
+) as w:
     w.write_str("batt=24.07V temp=-39C")
 
 buf = bytearray(256)

@@ -23,7 +23,7 @@
 Name:		tcslog
 Version:	%{tcs_version}
 Release:	%{tcs_release}%{?dist}
-Summary:	Segmented telemetry log for storage-bounded systems
+Summary:	Telemetry log for on-vehicle logging in adverse conditions
 Group:		Development/Libraries
 License:	MIT OR Apache-2.0
 URL:		https://github.com/vomlehn/tcslog
@@ -36,7 +36,8 @@ Packager:	%{tcs_maintainer}
 Recommends:	python3
 
 %description
-Tcslog is flight software that logs telemetry into a directory of
+Tcslog is flight software for on-vehicle logging in adverse
+conditions. It logs telemetry into a directory of
 fixed-size segment files and reads it back, recovering from segment
 files that were lost or damaged, for vehicles whose contact with the
 ground is intermittent.
