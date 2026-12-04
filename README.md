@@ -522,8 +522,8 @@ Deliverables
     - `tcslog`, the same version: this repository; Cargo builds it.
     - `clap`: crates.io; Cargo fetches it.
 - **rpm:**
-  - `tcslog`, the operational code, under `/opt/tcs`: the headers
-    `tcslogc.h` and `tcslogc.hpp`, `libtcslogc.so.1`, `libtcslogc.a`,
+  - `tcslog`, the operational code, under `/opt/tcs`: the header
+    `tcslogc.h`, for C and C++, `libtcslogc.so.1`, `libtcslogc.a`,
     `tcslogc.pc`, the `tcslog` Python 3 package and the documentation
     (0.6.0, which held `tcslog-gen` too, is on
     [GitHub](https://github.com/vomlehn/tcslog/releases/tag/v0.6.0)). Needs:
@@ -540,8 +540,8 @@ Deliverables
     - Python 3, for the examples: the distribution; recommended, so
       installed unless weak dependencies are off.
 - **deb:**
-  - `tcslog`, the operational code, under `/opt/tcs`: the headers
-    `tcslogc.h` and `tcslogc.hpp`, `libtcslogc.so.1`, `libtcslogc.a`,
+  - `tcslog`, the operational code, under `/opt/tcs`: the header
+    `tcslogc.h`, for C and C++, `libtcslogc.so.1`, `libtcslogc.a`,
     `tcslogc.pc`, the `tcslog` Python 3 package and the documentation
     (0.6.0, which held `tcslog-gen` too, is on
     [GitHub](https://github.com/vomlehn/tcslog/releases/tag/v0.6.0)). Needs:
