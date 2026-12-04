@@ -17,6 +17,14 @@ format where it was. Each entry below says whether the stored format moved.
 
 ## [Unreleased]
 
+### Changed
+
+- `tcslogc.hpp` is gone: its C++ classes are now a section of
+  `tcslogc.h`, under `#ifdef __cplusplus`, so one header serves C and C++.
+  A C++ program that included `tcslogc.hpp` includes `tcslogc.h` instead;
+  nothing else changes. The section is written in
+  `tcslogc/cpp-section.inc`, and `make header` puts it in the header.
+
 ### Fixed
 
 - The RPM recommends `python3`, for its Python package, as the .deb

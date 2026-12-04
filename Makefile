@@ -60,13 +60,13 @@ PCDIR   := $(LIBDIR)/pkgconfig
 DOCDIR  := $(DESTDIR)$(PREFIX)/share/doc/tcslog
 GEN_DOCDIR := $(DESTDIR)$(PREFIX)/share/doc/tcslog-gen
 EXDIR   := $(DESTDIR)$(PREFIX)/share/examples/tcslog
-# What install puts there: the generated header and the C++ one written
-# over it by hand, both libraries, so a consumer can link either
+# What install puts there: the header, for C and C++ alike, both
+# libraries, so a consumer can link either
 # statically or dynamically, and the documents a reader of the installed
 # tree needs. Cargo names the libraries after the crate, libtcslogc;
 # they are installed as libtcslogc, the name tcslogc/build.rs gives the
 # shared one's soname.
-CAPI_HEADERS := tcslogc/include/tcslogc.h tcslogc/include/tcslogc.hpp
+CAPI_HEADERS := tcslogc/include/tcslogc.h
 # The programs a person runs, in bin: tcslog-gen, a verification tool,
 # which only the tcslog-gen package installs. They are also what
 # tcslog-gen-links links into /usr/local/bin, written into it as it is
@@ -110,7 +110,8 @@ CXX           := c++
 CAPI_CFLAGS   := -Wall -Wextra -Werror -std=c11
 CAPI_CXXFLAGS := -x c++ -Wall -Wextra -Werror -std=c++11
 # The C++ interface's own test, held to -pedantic and built without
-# exceptions or RTTI, which is what shows tcslogc.hpp needs neither.
+# exceptions or RTTI, which is what shows tcslogc.h's C++ section needs
+# neither.
 WRAPPER_CXXFLAGS := -Wall -Wextra -Werror -pedantic -std=c++11 \
 	-fno-exceptions -fno-rtti
 # What `make capi-memcheck` adds. -g so a report names lines rather
@@ -213,7 +214,7 @@ capi-test:		## Run the C binding's smoke test as C and as C++
 	mkdir $$tmp/wrap; \
 	echo "-- as C"; $$tmp/smoke-c $$tmp/c; \
 	echo "-- as C++"; $$tmp/smoke-cxx $$tmp/cxx; \
-	echo "-- through tcslogc.hpp"; $$tmp/wrapper $$tmp/wrap
+	echo "-- through the C++ classes"; $$tmp/wrapper $$tmp/wrap
 	@echo "[OK] C/C++ binding smoke test passed"
 
 # Run the Python 3 interface's tests, which drive tcslog-py through the
@@ -262,7 +263,7 @@ capi-memcheck:		## Run the C/C++ smoke test under ASan and UBSan
 	export ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1; \
 	echo "-- as C"; $$tmp/smoke-c $$tmp/c; \
 	echo "-- as C++"; $$tmp/smoke-cxx $$tmp/cxx; \
-	echo "-- through tcslogc.hpp"; $$tmp/wrapper $$tmp/wrap
+	echo "-- through the C++ classes"; $$tmp/wrapper $$tmp/wrap
 	@echo "[OK] No leak or undefined behaviour reported"
 
 # Regenerate tcslogc/include/tcslogc.h from tcslogc/src/lib.rs. Needs
@@ -270,13 +271,18 @@ capi-memcheck:		## Run the C/C++ smoke test under ASan and UBSan
 # with spaces, so unexpand turns its eight-column indents into tabs.
 # cbindgen copies the doc comments as rustdoc wrote them, so
 # rustdoc_to_doxygen.py rewrites their Arguments and Returns sections as
-# the @param and @return commands a C reader's tools know.
+# the @param and @return commands a C reader's tools know. The C++
+# interface is written by hand in tcslogc/cpp-section.inc, and
+# add_cpp_section.py puts it at the end of the header, inside its include
+# guard, so that tcslogc.h is the one header for C and C++.
 .PHONY: header
 header:			## Regenerate the C header from tcslogc/src/lib.rs
 	cd tcslogc && cbindgen --config cbindgen.toml --crate tcslogc \
 		--output include/tcslogc.h.tmp \
 		&& unexpand --first-only -t 8 include/tcslogc.h.tmp \
-		| $(PYTHON) -I rustdoc_to_doxygen.py > include/tcslogc.h \
+		| $(PYTHON) -I rustdoc_to_doxygen.py \
+		| $(PYTHON) -I add_cpp_section.py cpp-section.inc \
+		> include/tcslogc.h \
 		&& rm include/tcslogc.h.tmp
 	@echo "[OK] tcslogc/include/tcslogc.h regenerated"
 
@@ -445,7 +451,7 @@ uninstall-files:	## Remove what install-files put under PREFIX
 	@echo "Removing tcslog and tcslog-gen from $(DESTDIR)$(PREFIX)..."
 	-$(SBINDIR)/tcslog-gen-links --remove --dir $(LINKDIR)
 	$(RM) $(addprefix $(BINDIR)/,$(PROGRAMS)) $(SBINDIR)/tcslog-gen-links
-	$(RM) $(INCDIR)/tcslogc.h $(INCDIR)/tcslogc.hpp
+	$(RM) $(INCDIR)/tcslogc.h
 	$(RM) $(LIBDIR)/$(SONAME) $(LIBDIR)/libtcslogc.so \
 		$(LIBDIR)/libtcslogc.a $(PCDIR)/tcslogc.pc
 	$(RMDIR) $(DESTDIR)$(PYDIR)/tcslog \
@@ -545,6 +551,7 @@ check:			## Run cargo check, clippy, fmt, ruff, mypy, and more
 		--output /dev/stdout 2>/dev/null \
 		| unexpand --first-only -t 8 \
 		| $(PYTHON) -I rustdoc_to_doxygen.py \
+		| $(PYTHON) -I add_cpp_section.py cpp-section.inc \
 		| diff -u include/tcslogc.h - \
 		|| { echo "tcslogc/include/tcslogc.h is out of date;" \
 			"run 'make header'" 1>&2; \

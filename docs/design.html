@@ -2468,9 +2468,13 @@ not allocate either.</p>
 </div>
 <div class="section" id="the-c-interface">
 <h2><a class="toc-backref" href="#toc-entry-53">The C++ Interface</a></h2>
-<p><tt class="docutils literal">tcslogc/include/tcslogc.hpp</tt> is the C/C++ interface as C++ classes,
-written by hand over <tt class="docutils literal">tcslogc.h</tt> and installed beside it. It must be
-header-only C++11, must build with <tt class="docutils literal"><span class="pre">-fno-exceptions</span> <span class="pre">-fno-rtti</span></tt>, and
+<p>The C/C++ interface as C++ classes is a section of <tt class="docutils literal">tcslogc.h</tt> itself,
+under <tt class="docutils literal">#ifdef __cplusplus</tt> after the C declarations: one header serves C
+and C++, never a <tt class="docutils literal">.h</tt> and a <tt class="docutils literal">.hpp</tt> for one interface. It is written by
+hand in <tt class="docutils literal"><span class="pre">tcslogc/cpp-section.inc</span></tt>, and <tt class="docutils literal">make header</tt> puts it inside the
+generated header's include guard (<tt class="docutils literal">tcslogc/add_cpp_section.py</tt>), so that
+<tt class="docutils literal">make check</tt> holds the whole header to its sources. It must be inline
+C++11, must build with <tt class="docutils literal"><span class="pre">-fno-exceptions</span> <span class="pre">-fno-rtti</span></tt>, and
 must allocate nothing.</p>
 <p><tt class="docutils literal"><span class="pre">tcslog::LogWrite</span></tt> and <tt class="docutils literal"><span class="pre">tcslog::LogRead</span></tt> own a handle each. They are
 closed until <tt class="docutils literal">open</tt> succeeds, closed by <tt class="docutils literal">close</tt> and by their

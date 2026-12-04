@@ -35,8 +35,8 @@ Rust
 
 C/C++
     The ``tcslogc`` binding: a C ABI and a header, ``tcslogc.h``, that
-    compiles as C and as C++ and is tested as both, and ``tcslogc.hpp``,
-    the same interface as C++ classes. See `Calling From C/C++`_.
+    compiles as C and as C++ and is tested as both, and for C++ also has
+    the same interface as classes. See `Calling From C/C++`_.
 
 Python 3
     The ``tcslog`` package in ``tcslog-py``: pure Python over
@@ -1277,8 +1277,8 @@ Nothing about the log changes. A log written from C or C++ is read by
 a Rust or Python caller and the other way round, the stored format being
 the same one.
 
-Everything in this chapter applies to C and C++ alike, and C++ has a
-header of its own besides; see `The C++ interface: tcslogc.hpp`_. The header
+Everything in this chapter applies to C and C++ alike, and for C++ the
+header has classes besides; see `The C++ interface`_. The header
 declares its functions inside ``extern "C"`` when compiled as C++, and
 gives its enums a fixed ``int32_t`` or ``uint32_t`` underlying type
 there, so a C++ program includes it, calls it, and links against it
@@ -1295,7 +1295,7 @@ with operational code holds nothing else. ``tcslog``, the operational
 code, installs:
 
 ==============================================  =============================
-``include/tcslogc.h``, ``tcslogc.hpp``          the C and C++ headers
+``include/tcslogc.h``                            the header, for C and C++
 ``lib/libtcslogc.so.1``                         the shared library, with
                                                 ``libtcslogc.so`` linked to it
 ``lib/libtcslogc.a``                            the static library
@@ -1462,7 +1462,7 @@ and ``STRIP=0`` keeps it from doing so. The hooks are left out unless
 ``PREFIX``, since they name ``/opt/tcs``. Then compile against it, from
 C or from C++::
 
-    #include "tcslogc.h"             /* or "tcslogc.hpp" */
+    #include "tcslogc.h"             /* from C and from C++ */
 
     cc  prog.c   $(pkg-config --cflags --libs tcslogc)
     c++ prog.cpp $(pkg-config --cflags --libs tcslogc)
@@ -1720,17 +1720,17 @@ What ``send`` has to do is what it has to do in Rust: when it returns
 there must be no file at the path it was given and none matching the
 log's naming pattern. See `Callbacks: WriteCallbacks`_.
 
-The C++ interface: tcslogc.hpp
-------------------------------
+The C++ interface
+-----------------
 
 A C++ program may call the C functions above directly, and everything in
-this chapter applies to it. ``tcslogc.hpp``, installed beside
-``tcslogc.h``, is the alternative: the same interface in classes named
-as in Rust, which close their handles themselves.
+this chapter applies to it. The same header, ``tcslogc.h``, has the
+alternative, which only C++ sees: the same interface in classes named as
+in Rust, which close their handles themselves.
 
 .. code-block:: c++
 
-    #include "tcslogc.hpp"
+    #include "tcslogc.h"
 
     struct Downlink : tcslog::WriteCallbacks {
             int queued = 0;

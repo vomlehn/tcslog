@@ -96,7 +96,6 @@ fi
 %dir /opt/tcs/share
 %dir /opt/tcs/share/doc
 /opt/tcs/include/tcslogc.h
-/opt/tcs/include/tcslogc.hpp
 /opt/tcs/lib/libtcslogc.so
 /opt/tcs/lib/libtcslogc.so.%{tcs_abi}
 /opt/tcs/lib/libtcslogc.a

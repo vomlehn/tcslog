@@ -1,4 +1,13 @@
-/* C++ interface to tcslog: the C ABI in tcslogc.h, wrapped in classes
+/* The C++ section of tcslogc.h, which `make header` puts at the end of
+ * the header cbindgen generates, inside its include guard, so that
+ * tcslogc.h is the one header for C and for C++. Edit this file, not
+ * tcslogc.h, and run `make header`. Everything from the #ifdef on is
+ * copied; this comment is not.
+ */
+
+#ifdef __cplusplus
+
+/* C++ interface to tcslog: the C ABI above, wrapped in classes
  * that close their handles themselves.
  *
  * The names are the Rust crate's: LogWrite, LogRead, WriteCallbacks,
@@ -6,21 +15,16 @@
  * returns a Status, as the C functions do, and nothing here throws, uses
  * RTTI, or allocates, so it builds with -fno-exceptions -fno-rtti and
  * suits a program with no heap to spare. What allocates underneath is
- * what tcslogc.h documents: opening a log, clearing one, and retaining
+ * what the C functions above document: opening a log, clearing one, and retaining
  * segment headers when asked to.
  *
- * Header-only and C++11. Link against libtcslogc as for tcslogc.h:
+ * Inline, and C++11. Link against libtcslogc as for C:
  * -ltcslogc, or `pkg-config --libs tcslogc`, once installed.
  */
-
-#ifndef TCSLOGC_HPP
-#define TCSLOGC_HPP
 
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
-
-#include "tcslogc.h"
 
 namespace tcslog {
 
@@ -355,4 +359,4 @@ Status format_timestamp(uint64_t ts, char (&buf)[N]) {
 
 }  // namespace tcslog
 
-#endif /* TCSLOGC_HPP */
+#endif /* __cplusplus */

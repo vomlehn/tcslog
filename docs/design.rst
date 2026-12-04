@@ -2101,9 +2101,13 @@ not allocate either.
 
 The C++ Interface
 -----------------
-``tcslogc/include/tcslogc.hpp`` is the C/C++ interface as C++ classes,
-written by hand over ``tcslogc.h`` and installed beside it. It must be
-header-only C++11, must build with ``-fno-exceptions -fno-rtti``, and
+The C/C++ interface as C++ classes is a section of ``tcslogc.h`` itself,
+under ``#ifdef __cplusplus`` after the C declarations: one header serves C
+and C++, never a ``.h`` and a ``.hpp`` for one interface. It is written by
+hand in ``tcslogc/cpp-section.inc``, and ``make header`` puts it inside the
+generated header's include guard (``tcslogc/add_cpp_section.py``), so that
+``make check`` holds the whole header to its sources. It must be inline
+C++11, must build with ``-fno-exceptions -fno-rtti``, and
 must allocate nothing.
 
 ``tcslog::LogWrite`` and ``tcslog::LogRead`` own a handle each. They are

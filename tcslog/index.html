@@ -487,10 +487,10 @@ interfaces as a C ABI: <code>tcslog_write_open</code> and
 <code>tcslog_read_open</code> and <code>tcslog_read_record</code> for
 reading, with every function returning a status and every result written
 through an out-parameter. Its header, <code>tcslogc.h</code>, compiles
-as C and as C++, and is tested as both; <code>tcslogc.hpp</code>
-presents the same interface to C++ as classes named as here, needing no
-exceptions, RTTI, or heap. <code>make install</code> installs the header
-and the libraries as a package under <code>/opt/tcs</code>, and
+as C and as C++, and is tested as both; for C++ it also presents the
+same interface as classes named as here, needing no exceptions, RTTI, or
+heap. <code>make install</code> installs the header and the libraries as
+a package under <code>/opt/tcs</code>, and
 <code>make install-files</code> copies them under a prefix of your
 choosing. A log written from C or C++ and one written from Rust are the
 same log; the stored format does not depend on which side wrote it.</p>

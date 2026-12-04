@@ -361,13 +361,13 @@ what they need.</p>
 packages share (FHS 3.0’s <code>/opt/&lt;package&gt;</code>), in two
 packages, since a package with operational code holds nothing else:</p>
 <ul>
-<li><code>tcslog</code>, the operational code: the C and C++ headers,
-<code>tcslogc.h</code> and <code>tcslogc.hpp</code>, in
-<code>include/</code>; <code>libtcslogc.so.1</code> (with
-<code>libtcslogc.so</code> linked to it) and <code>libtcslogc.a</code>
-in <code>lib/</code>; a pkg-config file in <code>lib/pkgconfig/</code>;
-the Python 3 package in <code>lib/python3/site-packages/</code>; and the
-documentation under <code>share/doc/</code>.</li>
+<li><code>tcslog</code>, the operational code: the one header for C and
+C++, <code>tcslogc.h</code>, in <code>include/</code>;
+<code>libtcslogc.so.1</code> (with <code>libtcslogc.so</code> linked to
+it) and <code>libtcslogc.a</code> in <code>lib/</code>; a pkg-config
+file in <code>lib/pkgconfig/</code>; the Python 3 package in
+<code>lib/python3/site-packages/</code>; and the documentation under
+<code>share/doc/</code>.</li>
 <li><code>tcslog-gen</code>, a verification tool, and the examples:
 <code>tcslog-gen</code>, which writes test logs, in <code>bin/</code>;
 <code>tcslog-gen-links</code>, which links it into
@@ -496,7 +496,7 @@ from <code>.cargo/config.toml</code> or the environment, as
 resolution”); a library built without one refuses to open a log for
 writing.</p>
 <p>From C or C++, through pkg-config:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;tcslogc.h&quot;</span><span class="pp">             </span><span class="co">/* or &quot;tcslogc.hpp&quot; from C++ */</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;tcslogc.h&quot;</span><span class="pp">             </span><span class="co">/* from C and from C++ alike */</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span>  prog.c   <span class="va">$(</span><span class="ex">pkg-config</span> <span class="at">--cflags</span> <span class="at">--libs</span> tcslogc<span class="va">)</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> prog.cpp <span class="va">$(</span><span class="ex">pkg-config</span> <span class="at">--cflags</span> <span class="at">--libs</span> tcslogc<span class="va">)</span></span></code></pre></div>
 <p>From Python 3, the package finds the library installed beside it with
@@ -551,7 +551,7 @@ and a library that code cannot call is one that does not get used where
 the data is, so <code>tcslogc</code> presents <code>LogWrite</code> and
 <code>LogRead</code> to a C or C++ caller. The header wraps its
 declarations in <code>extern "C"</code> for C++, so the same header and
-libraries serve both. C++ has <code>tcslogc.hpp</code> besides:
+libraries serve both. For C++ alone the header also has classes:
 <code>tcslog::LogWrite</code>, <code>tcslog::LogRead</code> and
 <code>tcslog::WriteCallbacks</code>, named as in Rust, closing their
 handles themselves, and needing no exceptions, RTTI, or heap.

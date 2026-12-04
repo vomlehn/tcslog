@@ -114,8 +114,8 @@ Everything installs under `/opt/tcs`, the tree the TCS packages share
 (FHS 3.0's `/opt/<package>`), in two packages, since a package with
 operational code holds nothing else:
 
-- `tcslog`, the operational code: the C and C++ headers, `tcslogc.h` and
-  `tcslogc.hpp`, in `include/`; `libtcslogc.so.1` (with `libtcslogc.so`
+- `tcslog`, the operational code: the one header for C and C++,
+  `tcslogc.h`, in `include/`; `libtcslogc.so.1` (with `libtcslogc.so`
   linked to it) and `libtcslogc.a` in `lib/`; a pkg-config file in
   `lib/pkgconfig/`; the Python 3 package in
   `lib/python3/site-packages/`; and the documentation under `share/doc/`.
@@ -252,7 +252,7 @@ refuses to open a log for writing.
 From C or C++, through pkg-config:
 
 ```c
-#include "tcslogc.h"             /* or "tcslogc.hpp" from C++ */
+#include "tcslogc.h"             /* from C and from C++ alike */
 ```
 
 ```sh
@@ -327,8 +327,8 @@ The code producing telemetry on a flight system is often C or C++, and a
 library that code cannot call is one that does not get used where the
 data is, so `tcslogc` presents `LogWrite` and `LogRead` to a C or C++
 caller. The header wraps its declarations in `extern "C"` for C++, so
-the same header and libraries serve both. C++ has `tcslogc.hpp` besides:
-`tcslog::LogWrite`, `tcslog::LogRead` and `tcslog::WriteCallbacks`,
+the same header and libraries serve both. For C++ alone the header also
+has classes: `tcslog::LogWrite`, `tcslog::LogRead` and `tcslog::WriteCallbacks`,
 named as in Rust, closing their handles themselves, and needing no
 exceptions, RTTI, or heap. `make capi-test` runs its test,
 `tcslogc/examples/wrapper.cpp`. It is a
