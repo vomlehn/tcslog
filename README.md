@@ -528,8 +528,8 @@ Deliverables
     (0.6.0, which held `tcslog-gen` too, is on
     [GitHub](https://github.com/vomlehn/tcslog/releases/tag/v0.6.0)). Needs:
     - the C library and `libgcc_s`: the distribution; installed with it.
-    - Python 3, for its Python package: the distribution; not named, so not
-      installed.
+    - Python 3, for its Python package: the distribution; recommended, so
+      installed unless weak dependencies are off.
   - `tcslog-gen`, a verification tool, and the examples: the
     `tcslog-gen` command, `tcslog-gen-links`, which links it into
     `/usr/local/bin`, and the examples of tcslog in Rust, C, C++ and Python

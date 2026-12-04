@@ -29,12 +29,9 @@ it was installed into, then on the loader's path (`LD_LIBRARY_PATH`).
 import tcslog
 
 handler = tcslog.WriteCallbacks()
-with tcslog.LogWrite(
-    "log", "seg-", ".tcslog",
-    tcslog.segment_file_header_len() + 4096,
-    tcslog.Format.VARIABLE_TS_RC,
-    handler,
-) as w:
+size = tcslog.segment_file_header_len() + 4096
+fmt = tcslog.Format.VARIABLE_TS_RC
+with tcslog.LogWrite("log", "seg-", ".tcslog", size, fmt, handler) as w:
     w.write_str("batt=24.07V temp=-39C")
 
 buf = bytearray(256)

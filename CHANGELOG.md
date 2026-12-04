@@ -17,6 +17,13 @@ format where it was. Each entry below says whether the stored format moved.
 
 ## [Unreleased]
 
+### Fixed
+
+- The RPM recommends `python3`, for its Python package, as the .deb
+  does; since 0.7.0 it named no Python at all.
+- The Python package's README gives its example in a form `ruff format`
+  accepts, so that `make check` passes again.
+
 ## [0.7.0] - 2026-11-14
 
 Stored format: unchanged.
