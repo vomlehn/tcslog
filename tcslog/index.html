@@ -258,8 +258,9 @@ C/C++</a></li>
 id="toc-calling-from-python-3">Calling from Python 3</a></li>
 <li><a href="#documentation"
 id="toc-documentation">Documentation</a></li>
-<li><a href="#see-also" id="toc-see-also">See also</a></li>
 <li><a href="#license" id="toc-license">License</a></li>
+<li><a href="#deliverables" id="toc-deliverables">Deliverables</a></li>
+<li><a href="#see-also" id="toc-see-also">See also</a></li>
 </ul>
 </nav>
 <!-- cargo-rdme start -->
@@ -515,6 +516,27 @@ tcslog design</a> is the specification the library is held to.</li>
 <p>Their sources are <code>docs/manual.rst</code> and
 <code>docs/design.rst</code> in <a
 href="https://github.com/vomlehn/tcslog">the repository</a>.</p>
+<h1 id="license">License</h1>
+<p>Licensed under either of Apache License, Version 2.0 or the MIT
+license, at your option. Unless you explicitly state otherwise, any
+contribution intentionally submitted for inclusion in the work by you,
+as defined in the Apache-2.0 license, shall be dual licensed as above,
+without any additional terms or conditions.</p>
+<h1 id="deliverables">Deliverables</h1>
+<ul>
+<li><strong>crates.io:</strong>
+<ul>
+<li><a href="https://crates.io/crates/tcslog"><code>tcslog</code></a>,
+the Onboard Log as a Rust library: <code>LogWrite</code> and
+<code>LogRead</code>, which write a log of segment files and read it
+back, recovering from lost or damaged segments. Needs:
+<ul>
+<li>a Rust toolchain, 1.75 or later: <a
+href="https://rustup.rs">rustup</a> or the system; not supplied.</li>
+<li><code>thiserror</code>: crates.io; Cargo fetches it.</li>
+</ul></li>
+</ul></li>
+</ul>
 <h1 id="see-also">See also</h1>
 <ul>
 <li><a href="https://vomlehn.github.io/tcslog/docs/manual.html">The
@@ -529,12 +551,6 @@ software that relays commands and telemetry between an operations center
 and a vehicle’s devices; tcslog is one of the TCS projects around
 it.</li>
 </ul>
-<h1 id="license">License</h1>
-<p>Licensed under either of Apache License, Version 2.0 or the MIT
-license, at your option. Unless you explicitly state otherwise, any
-contribution intentionally submitted for inclusion in the work by you,
-as defined in the Apache-2.0 license, shall be dual licensed as above,
-without any additional terms or conditions.</p>
 <!-- cargo-rdme end -->
 </body>
 </html>

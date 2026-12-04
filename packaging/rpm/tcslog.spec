@@ -29,6 +29,11 @@ License:	MIT OR Apache-2.0
 URL:		https://github.com/vomlehn/tcslog
 %global tcs_maintainer David VomLehn <dvomlehn@gmail.com>
 Packager:	%{tcs_maintainer}
+# For the Python 3 package, as the .deb recommends python3: a Recommends
+# rather than a Requires, since the C/C++ library is of use without any
+# Python at all. It names no version, the trigger below writing the .pth
+# file for whichever python3 is installed.
+Recommends:	python3
 
 %description
 Tcslog is flight software for on-vehicle logging in adverse

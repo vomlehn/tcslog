@@ -242,8 +242,9 @@
 <ul>
 <li><a href="#installing" id="toc-installing">Installing</a></li>
 <li><a href="#using-it" id="toc-using-it">Using it</a></li>
-<li><a href="#see-also" id="toc-see-also">See also</a></li>
 <li><a href="#license" id="toc-license">License</a></li>
+<li><a href="#deliverables" id="toc-deliverables">Deliverables</a></li>
+<li><a href="#see-also" id="toc-see-also">See also</a></li>
 </ul>
 </nav>
 <p>The Python 3 interface to <a
@@ -299,6 +300,29 @@ until <code>Eof</code>; the other exceptions it raises, such as
 <code>SessionEnd</code> and <code>ReadTruncated</code>, are news about
 the telemetry, not failures, and it goes on after them. The record
 buffer is allocated once and used for every read.</p>
+<h1 id="license">License</h1>
+<p>Licensed under either of the Apache License, Version 2.0 (<a
+href="http://www.apache.org/licenses/LICENSE-2.0"
+class="uri">http://www.apache.org/licenses/LICENSE-2.0</a>) or the MIT
+license (<a href="http://opensource.org/licenses/MIT"
+class="uri">http://opensource.org/licenses/MIT</a>), at your option.</p>
+<h1 id="deliverables">Deliverables</h1>
+<ul>
+<li><strong>PyPI:</strong>
+<ul>
+<li><code>tcslog</code>, the Python 3 interface to tcslog:
+<code>LogWrite</code>, <code>LogRead</code> and the rest, pure Python
+over <code>ctypes</code> (not yet published). Needs:
+<ul>
+<li>Python 3.8 or later: the system; not supplied.</li>
+<li><code>libtcslogc</code>, tcslog’s C library: the <code>tcslog</code>
+rpm or deb, or tcslog’s <code>make install</code>; not supplied by
+pip.</li>
+<li>to build from source, setuptools 61 or later: PyPI; pip fetches
+it.</li>
+</ul></li>
+</ul></li>
+</ul>
 <h1 id="see-also">See also</h1>
 <ul>
 <li><a href="https://crates.io/crates/tcslog">tcslog</a>: the library,
@@ -313,11 +337,5 @@ software that relays commands and telemetry between an operations center
 and a vehicle’s devices; tcslog is one of the TCS projects around
 it.</li>
 </ul>
-<h1 id="license">License</h1>
-<p>Licensed under either of the Apache License, Version 2.0 (<a
-href="http://www.apache.org/licenses/LICENSE-2.0"
-class="uri">http://www.apache.org/licenses/LICENSE-2.0</a>) or the MIT
-license (<a href="http://opensource.org/licenses/MIT"
-class="uri">http://opensource.org/licenses/MIT</a>), at your option.</p>
 </body>
 </html>

@@ -290,6 +290,24 @@
 //! Their sources are `docs/manual.rst` and `docs/design.rst` in
 //! [the repository](https://github.com/vomlehn/tcslog).
 //!
+//! # License
+//!
+//! Licensed under either of Apache License, Version 2.0 or the MIT license, at
+//! your option. Unless you explicitly state otherwise, any contribution
+//! intentionally submitted for inclusion in the work by you, as defined in the
+//! Apache-2.0 license, shall be dual licensed as above, without any additional
+//! terms or conditions.
+//!
+//! # Deliverables
+//!
+//! - **crates.io:**
+//!   - [`tcslog`](https://crates.io/crates/tcslog), the Onboard Log as a Rust
+//!     library: `LogWrite` and `LogRead`, which write a log of segment files
+//!     and read it back, recovering from lost or damaged segments. Needs:
+//!     - a Rust toolchain, 1.75 or later: [rustup](https://rustup.rs) or the
+//!       system; not supplied.
+//!     - `thiserror`: crates.io; Cargo fetches it.
+//!
 //! # See also
 //!
 //! - [The tcslog manual](https://vomlehn.github.io/tcslog/docs/manual.html):
@@ -302,14 +320,6 @@
 //! - [TCSpecial](https://vomlehn.github.io/tcspecial/): flight software that
 //!   relays commands and telemetry between an operations center and a
 //!   vehicle's devices; tcslog is one of the TCS projects around it.
-//!
-//! # License
-//!
-//! Licensed under either of Apache License, Version 2.0 or the MIT license, at
-//! your option. Unless you explicitly state otherwise, any contribution
-//! intentionally submitted for inclusion in the work by you, as defined in the
-//! Apache-2.0 license, shall be dual licensed as above, without any additional
-//! terms or conditions.
 //!
 #![warn(missing_docs)]
 
