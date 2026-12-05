@@ -27,16 +27,16 @@ jobs:
     name: make check, make test, make capi-memcheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: tcslog
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: vomlehn/tcslog-tools
           path: tcslog-tools
       # tcs-helpers, beside the others as on a developer's machine: make
       # check runs its operational-names.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: vomlehn/tcs-helpers
           path: tcs-helpers
@@ -46,7 +46,7 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cbindgen,cargo-rdme
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
       - name: Install the Python checkers
@@ -65,7 +65,7 @@ jobs:
     name: C/C++ binding under clang
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: make capi-test with clang
         run: make capi-test CC=clang CXX=clang++
@@ -74,7 +74,7 @@ jobs:
     name: Windows type-check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-gnu
@@ -86,9 +86,9 @@ jobs:
     # setup-python has no 3.8 for the newest runner image.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.8"
       - name: make python-test
@@ -102,7 +102,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: "1.75"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.75
       # The library alone: its dependencies are what a dependent
       # compiles, where the dev-dependencies and the binding's are not.
@@ -113,7 +113,7 @@ jobs:
     name: Fuzz the reader for a minute a target
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@nightly
       - uses: taiki-e/install-action@v2
         with:
@@ -125,7 +125,7 @@ jobs:
           FUZZ_FLAGS="--target x86_64-unknown-linux-gnu"
       # A failure's input is what reproduces it.
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-artifacts
           path: fuzz/artifacts
