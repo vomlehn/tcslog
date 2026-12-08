@@ -361,9 +361,13 @@ install-tools:		## Install the tools building this needs
 install-files: $(addprefix install-,$(PACKAGES)) ## Build, strip, copy under PREFIX
 
 # The operational code: the library, its headers, pkg-config file and
-# Python package, and the documents.
+# Python package, and the documents. The header installed is the one
+# committed, which make check holds to its sources: regenerating it here
+# would need cbindgen wherever packages are built, the Ubuntu 22.04
+# container of portable-packages included, and would install whatever
+# that cbindgen wrote rather than what was checked.
 .PHONY: install-tcslog
-install-tcslog: header docs tcs-helpers
+install-tcslog: docs tcs-helpers
 	@echo "Installing tcslog $(VERSION) to $(DESTDIR)$(PREFIX)..."
 	cargo build --release -p tcslogc
 	install -D -m 644 -t $(INCDIR) $(CAPI_HEADERS)

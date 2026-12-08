@@ -17,6 +17,13 @@ format where it was. Each entry below says whether the stored format moved.
 
 ## [Unreleased]
 
+### Fixed
+
+- `make stage`, and so `make packages` and `make portable-packages`,
+  install the committed `tcslogc.h` rather than regenerating it, which
+  needed cbindgen wherever packages were built and stopped the Ubuntu
+  22.04 build of 0.7.0's packages.
+
 ## [0.7.0] - 2026-12-08
 
 Stored format: unchanged.
