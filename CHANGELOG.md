@@ -17,6 +17,13 @@ format where it was. Each entry below says whether the stored format moved.
 
 ## [Unreleased]
 
+### Added
+
+- `make release-set`, which `make check` runs, fails where a TCS
+  deliverable this is built from is at another version than tcs-helpers'
+  release set, or comes from a checkout of another project. It needs
+  tcs-helpers 0.15.0.
+
 ### Fixed
 
 - `make stage`, and so `make packages` and `make portable-packages`,

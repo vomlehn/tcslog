@@ -50,7 +50,7 @@ STRIP   ?= 1
 # TCS_HELPERS names another, used where it is rather than installed.
 # Installing and packaging check it first: see the tcs-helpers target.
 TCS_HELPERS ?= $(abspath $(CURDIR)/../tcs-helpers)
-TCS_HELPERS_REQUIRED := 0.13.0
+TCS_HELPERS_REQUIRED := 0.15.0
 
 BINDIR  := $(DESTDIR)$(PREFIX)/bin
 SBINDIR := $(DESTDIR)$(PREFIX)/sbin
@@ -580,6 +580,7 @@ check:			## Run cargo check, clippy, fmt, ruff, mypy, and more
 			"is not \"$(SONAME)\"" 1>&2; \
 		     exit 1; }
 	$(MAKE) --no-print-directory operational-names
+	$(MAKE) --no-print-directory release-set
 
 # Fail where operational code -- tcslog and tcslogc, which fly, and the
 # Python package -- is built from or imports code with a non-operational
@@ -592,6 +593,15 @@ check:			## Run cargo check, clippy, fmt, ruff, mypy, and more
 operational-names: tcs-helpers	## Check names and code categories
 	$(TCS_HELPERS)/bin/operational-names \
 		--pyproject tcslog-py/pyproject.toml
+
+# Fail where a TCS deliverable this is built from -- a crate on crates.io
+# or a Python distribution -- is at another version than the release
+# set's, or taken from a checkout of another project rather than from
+# crates.io. The set, and the check, are tcs-helpers' release-set: see
+# "The release set" in its README.
+.PHONY: release-set
+release-set: tcs-helpers	## Check deliverables are the release set's
+	"$(TCS_HELPERS)/bin/release-set"
 
 # Have git run tcs-helpers' pre-commit hook in this checkout, which checks
 # the names when a commit changes a dependency, and remakes the page of each
