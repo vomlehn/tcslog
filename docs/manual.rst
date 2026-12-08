@@ -688,6 +688,167 @@ Note that ``seg_size_max`` counts the whole file, header included, which
 is why ``SEGMENT_FILE_HEADER_LEN`` is public: a caller wanting a
 particular amount of telemetry per file adds the two.
 
+Managing Storage Space
+======================
+
+A log takes as much space as its segment files, and Tcslog keeps that
+bounded only as long as filled files leave. Each filled file is handed to
+``send`` (see `Handing over a segment file`_), and what becomes of it after
+that is the program's: the files it has taken stay on the disk until it
+sends, moves or deletes them. Most storage trouble is files piling up
+there, because the downlink cannot keep up or because whatever takes them
+has stopped. This section says how to plan for that, how to watch for it
+and what to do when it happens.
+
+What takes up the space
+-----------------------
+
+Three kinds of file are in a log's directory:
+
+1. **The file being written.** One per log, at most ``seg_size_max`` bytes.
+
+2. **Filled files not yet handed over.** Normally none: ``send`` is called
+   as each one fills, and at the next start for any found then.
+
+3. **Files ``send`` has taken and not yet got rid of.** These are renamed
+   out of the log's naming pattern -- a program usually adds a suffix of
+   its own -- and wait there until the program deals with them. tcspecial,
+   for example, adds ``.segsend`` and runs a program called ``segsend`` on
+   each, one at a time.
+
+Each full file is exactly ``seg_size_max`` bytes, so the space a log takes
+is very nearly the number of its files times ``seg_size_max``.
+
+Sizing the budget
+-----------------
+
+Work out the most the files of the third kind can come to, and give the
+log at least that much space, with room to spare.
+
+1. **Find how fast the log fills.** Add up the records written each second
+   and the bytes each takes, payload and bookkeeping (see `Record
+   Formats`_). Call it *R* bytes a second.
+
+2. **Find the longest time nothing can go down.** The longest gap between
+   ground passes, plus the longest a pass can be missed. Call it *T*
+   seconds.
+
+3. **Multiply, and add a margin.** *R* × *T* is what piles up while
+   nothing leaves; double it, at least, for the passes that are short or
+   lost. A log written at 200 bytes a second through a 12-hour gap gathers
+   200 × 43,200 = 8,640,000 bytes, about 8.3 MiB: give it 17 MiB or more.
+
+4. **Check the file count.** With 64 KiB segment files, 17 MiB is about 272
+   files. Every start scans the log's directory (see `Handing over a
+   segment file`_), so a budget of many thousands of small files makes
+   each start slower; a larger ``seg_size_max`` keeps the count down (see
+   `Choosing a segment file size`_).
+
+Keeping the log on a file system of its own
+-------------------------------------------
+
+Put the log directory on a file system of its own, a partition or a
+loop-mounted image, so that a log that fills its space fills nothing
+else, and the rest of the system keeps the space it needs. On a desk, an
+image file does; a vehicle gives the log a partition sized as above.
+
+.. code-block:: console
+
+   $ truncate -s 32M telemetry.img
+   $ mkfs.ext4 -q telemetry.img
+   $ sudo mkdir -p /var/opt/tcs/telemetry
+   $ sudo mount -o loop telemetry.img /var/opt/tcs/telemetry
+
+A disk quota on the user that writes the log does as well where a file
+system cannot be given.
+
+Watching how full it is
+-----------------------
+
+Look at three figures, on the vehicle or in what it sends down about
+itself:
+
+1. **How full the file system is.**
+
+   .. code-block:: console
+
+      $ df -h /var/opt/tcs/telemetry
+      Filesystem      Size  Used Avail Use% Mounted on
+      /dev/loop7       27M  2.1M   23M   9% /var/opt/tcs/telemetry
+
+2. **How many files are waiting.** With tcspecial's suffix:
+
+   .. code-block:: console
+
+      $ ls /var/opt/tcs/telemetry/*.segsend | wc -l
+      3
+
+   One or two is a log being handed over as it should be. A count that
+   grows from pass to pass is a downlink that is falling behind, or a
+   program taking the files that has stopped.
+
+3. **How much space they take.**
+
+   .. code-block:: console
+
+      $ du -ch /var/opt/tcs/telemetry/*.segsend | tail -1
+      192K    total
+
+A tcspecial whose ``segsend`` is not there, or cannot be run, says so in
+every beacon, whose status flag reads ``ask-status``, and QUERY_STATUS
+says which it is. Its filled files wait, as above, until a start that has
+a ``segsend``.
+
+When the downlink falls behind
+------------------------------
+
+When the waiting files grow faster than they go down, choose one of these,
+in this order:
+
+1. **Send less.** Lower the rate at which records are written, or log
+   fewer things, until the waiting count stops growing.
+
+2. **Send what matters first.** The program that takes the files may send
+   the newest first, so that the ground sees what is happening now, and
+   catch up on the older ones later.
+
+3. **Free space a file at a time.** Delete the oldest waiting files, or
+   every other one to thin the log evenly. Each file's name holds the time
+   it was made, so a plain sort lists them oldest first:
+
+   .. code-block:: console
+
+      $ ls /var/opt/tcs/telemetry/*.segsend | sort | head -n 10 | xargs rm --
+
+   A reader reports each missing file as a gap and reads on (see
+   `Advantages when things go wrong`_); what is lost is that file's
+   records, and at most one more that straddled its boundary. Delete only
+   files that have been handed over -- those with the program's suffix --
+   never the one being written or a file still in the log's pattern.
+
+When the space runs out
+-----------------------
+
+Nothing stops at once. The write that finds no room fails; the file it
+was writing is given up, handed to ``send`` and replaced by a fresh one,
+and the caller is told with ``IoError`` (see `When a write fails`_). Each
+write after that tries again, and succeeds as soon as there is room. So
+the records written while the space is full are lost, and nothing before
+them. Free some space, by any of the ways above, and the log carries on by
+itself.
+
+After a restart
+---------------
+
+At every start ``LogWrite::new`` hands each segment file it finds in the
+log's pattern to ``send``: the file that was being written when the
+program stopped, and any filled ones it had not yet handed over. Files the
+program had already taken, renamed out of the pattern, are its own to
+pick up; tcspecial hands every ``.segsend`` file it finds to ``segsend``
+again as it starts. So a restart sends nothing twice from Tcslog's side
+and loses nothing on the disk, but the files waiting then still need room
+until they have gone.
+
 Functions
 =========
 

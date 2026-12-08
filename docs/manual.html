@@ -393,51 +393,61 @@ ul.auto-toc {
 <li><a class="reference internal" href="#choosing-a-segment-file-size" id="toc-entry-18">Choosing a segment file size</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#functions" id="toc-entry-19">Functions</a><ul>
-<li><a class="reference internal" href="#writing-logwrite" id="toc-entry-20">Writing: LogWrite</a></li>
-<li><a class="reference internal" href="#reading-logread" id="toc-entry-21">Reading: LogRead</a></li>
-<li><a class="reference internal" href="#callbacks-writecallbacks" id="toc-entry-22">Callbacks: WriteCallbacks</a></li>
-<li><a class="reference internal" href="#results-and-errors" id="toc-entry-23">Results and errors</a></li>
+<li><a class="reference internal" href="#managing-storage-space" id="toc-entry-19">Managing Storage Space</a><ul>
+<li><a class="reference internal" href="#what-takes-up-the-space" id="toc-entry-20">What takes up the space</a></li>
+<li><a class="reference internal" href="#sizing-the-budget" id="toc-entry-21">Sizing the budget</a></li>
+<li><a class="reference internal" href="#keeping-the-log-on-a-file-system-of-its-own" id="toc-entry-22">Keeping the log on a file system of its own</a></li>
+<li><a class="reference internal" href="#watching-how-full-it-is" id="toc-entry-23">Watching how full it is</a></li>
+<li><a class="reference internal" href="#when-the-downlink-falls-behind" id="toc-entry-24">When the downlink falls behind</a></li>
+<li><a class="reference internal" href="#when-the-space-runs-out" id="toc-entry-25">When the space runs out</a></li>
+<li><a class="reference internal" href="#after-a-restart" id="toc-entry-26">After a restart</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#calling-from-c-c" id="toc-entry-24">Calling From C/C++</a><ul>
-<li><a class="reference internal" href="#installing" id="toc-entry-25">Installing</a></li>
-<li><a class="reference internal" href="#how-the-interface-is-shaped" id="toc-entry-26">How the interface is shaped</a></li>
-<li><a class="reference internal" href="#writing" id="toc-entry-27">Writing</a></li>
-<li><a class="reference internal" href="#reading" id="toc-entry-28">Reading</a></li>
-<li><a class="reference internal" href="#callbacks-from-c-c" id="toc-entry-29">Callbacks from C/C++</a></li>
-<li><a class="reference internal" href="#the-c-interface" id="toc-entry-30">The C++ interface</a></li>
-<li><a class="reference internal" href="#allocation-in-the-c-c-binding" id="toc-entry-31">Allocation in the C/C++ binding</a></li>
-<li><a class="reference internal" href="#panics-do-not-cross-the-boundary" id="toc-entry-32">Panics do not cross the boundary</a></li>
-<li><a class="reference internal" href="#a-complete-program" id="toc-entry-33">A complete program</a></li>
+<li><a class="reference internal" href="#functions" id="toc-entry-27">Functions</a><ul>
+<li><a class="reference internal" href="#writing-logwrite" id="toc-entry-28">Writing: LogWrite</a></li>
+<li><a class="reference internal" href="#reading-logread" id="toc-entry-29">Reading: LogRead</a></li>
+<li><a class="reference internal" href="#callbacks-writecallbacks" id="toc-entry-30">Callbacks: WriteCallbacks</a></li>
+<li><a class="reference internal" href="#results-and-errors" id="toc-entry-31">Results and errors</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#calling-from-python-3" id="toc-entry-34">Calling From Python 3</a><ul>
-<li><a class="reference internal" href="#installing-the-package" id="toc-entry-35">Installing the package</a></li>
-<li><a class="reference internal" href="#how-the-python-interface-is-shaped" id="toc-entry-36">How the Python interface is shaped</a></li>
-<li><a class="reference internal" href="#callbacks-from-python" id="toc-entry-37">Callbacks from Python</a></li>
-<li><a class="reference internal" href="#allocation-in-python" id="toc-entry-38">Allocation in Python</a></li>
-<li><a class="reference internal" href="#a-complete-python-program" id="toc-entry-39">A complete Python program</a></li>
+<li><a class="reference internal" href="#calling-from-c-c" id="toc-entry-32">Calling From C/C++</a><ul>
+<li><a class="reference internal" href="#installing" id="toc-entry-33">Installing</a></li>
+<li><a class="reference internal" href="#how-the-interface-is-shaped" id="toc-entry-34">How the interface is shaped</a></li>
+<li><a class="reference internal" href="#writing" id="toc-entry-35">Writing</a></li>
+<li><a class="reference internal" href="#reading" id="toc-entry-36">Reading</a></li>
+<li><a class="reference internal" href="#callbacks-from-c-c" id="toc-entry-37">Callbacks from C/C++</a></li>
+<li><a class="reference internal" href="#the-c-interface" id="toc-entry-38">The C++ interface</a></li>
+<li><a class="reference internal" href="#allocation-in-the-c-c-binding" id="toc-entry-39">Allocation in the C/C++ binding</a></li>
+<li><a class="reference internal" href="#panics-do-not-cross-the-boundary" id="toc-entry-40">Panics do not cross the boundary</a></li>
+<li><a class="reference internal" href="#a-complete-program" id="toc-entry-41">A complete program</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#theory-of-operation" id="toc-entry-40">Theory of Operation</a><ul>
-<li><a class="reference internal" href="#what-a-segment-file-carries" id="toc-entry-41">What a segment file carries</a></li>
-<li><a class="reference internal" href="#the-writer" id="toc-entry-42">The writer</a></li>
-<li><a class="reference internal" href="#the-clock-a-writer-keeps" id="toc-entry-43">The clock a writer keeps</a></li>
-<li><a class="reference internal" href="#learning-the-timer-resolution" id="toc-entry-44">Learning the timer resolution</a></li>
-<li><a class="reference internal" href="#the-cost-of-filling-every-file" id="toc-entry-45">The cost of filling every file</a></li>
-<li><a class="reference internal" href="#when-a-write-fails" id="toc-entry-46">When a write fails</a></li>
-<li><a class="reference internal" href="#the-reader" id="toc-entry-47">The reader</a></li>
-<li><a class="reference internal" href="#before-a-segment-file-may-be-used" id="toc-entry-48">Before a segment file may be used</a></li>
-<li><a class="reference internal" href="#crossing-from-one-segment-file-into-the-next" id="toc-entry-49">Crossing from one segment file into the next</a></li>
-<li><a class="reference internal" href="#losses-ahead-of-a-session" id="toc-entry-50">Losses ahead of a session</a></li>
-<li><a class="reference internal" href="#resynchronizing" id="toc-entry-51">Resynchronizing</a></li>
-<li><a class="reference internal" href="#recovering-a-record-whose-bookkeeping-was-lost" id="toc-entry-52">Recovering a record whose bookkeeping was lost</a></li>
-<li><a class="reference internal" href="#progress-is-guaranteed" id="toc-entry-53">Progress is guaranteed</a></li>
+<li><a class="reference internal" href="#calling-from-python-3" id="toc-entry-42">Calling From Python 3</a><ul>
+<li><a class="reference internal" href="#installing-the-package" id="toc-entry-43">Installing the package</a></li>
+<li><a class="reference internal" href="#how-the-python-interface-is-shaped" id="toc-entry-44">How the Python interface is shaped</a></li>
+<li><a class="reference internal" href="#callbacks-from-python" id="toc-entry-45">Callbacks from Python</a></li>
+<li><a class="reference internal" href="#allocation-in-python" id="toc-entry-46">Allocation in Python</a></li>
+<li><a class="reference internal" href="#a-complete-python-program" id="toc-entry-47">A complete Python program</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#what-a-caller-should-do-with-each-outcome" id="toc-entry-54">What a caller should do with each outcome</a></li>
-<li><a class="reference internal" href="#see-also" id="toc-entry-55">See Also</a></li>
+<li><a class="reference internal" href="#theory-of-operation" id="toc-entry-48">Theory of Operation</a><ul>
+<li><a class="reference internal" href="#what-a-segment-file-carries" id="toc-entry-49">What a segment file carries</a></li>
+<li><a class="reference internal" href="#the-writer" id="toc-entry-50">The writer</a></li>
+<li><a class="reference internal" href="#the-clock-a-writer-keeps" id="toc-entry-51">The clock a writer keeps</a></li>
+<li><a class="reference internal" href="#learning-the-timer-resolution" id="toc-entry-52">Learning the timer resolution</a></li>
+<li><a class="reference internal" href="#the-cost-of-filling-every-file" id="toc-entry-53">The cost of filling every file</a></li>
+<li><a class="reference internal" href="#when-a-write-fails" id="toc-entry-54">When a write fails</a></li>
+<li><a class="reference internal" href="#the-reader" id="toc-entry-55">The reader</a></li>
+<li><a class="reference internal" href="#before-a-segment-file-may-be-used" id="toc-entry-56">Before a segment file may be used</a></li>
+<li><a class="reference internal" href="#crossing-from-one-segment-file-into-the-next" id="toc-entry-57">Crossing from one segment file into the next</a></li>
+<li><a class="reference internal" href="#losses-ahead-of-a-session" id="toc-entry-58">Losses ahead of a session</a></li>
+<li><a class="reference internal" href="#resynchronizing" id="toc-entry-59">Resynchronizing</a></li>
+<li><a class="reference internal" href="#recovering-a-record-whose-bookkeeping-was-lost" id="toc-entry-60">Recovering a record whose bookkeeping was lost</a></li>
+<li><a class="reference internal" href="#progress-is-guaranteed" id="toc-entry-61">Progress is guaranteed</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#what-a-caller-should-do-with-each-outcome" id="toc-entry-62">What a caller should do with each outcome</a></li>
+<li><a class="reference internal" href="#see-also" id="toc-entry-63">See Also</a></li>
 </ul>
 </div>
 <div class="section" id="introduction">
@@ -1144,13 +1154,157 @@ is why <tt class="docutils literal">SEGMENT_FILE_HEADER_LEN</tt> is public: a ca
 particular amount of telemetry per file adds the two.</p>
 </div>
 </div>
+<div class="section" id="managing-storage-space">
+<h1><a class="toc-backref" href="#toc-entry-19">Managing Storage Space</a></h1>
+<p>A log takes as much space as its segment files, and Tcslog keeps that
+bounded only as long as filled files leave. Each filled file is handed to
+<tt class="docutils literal">send</tt> (see <a class="reference internal" href="#handing-over-a-segment-file">Handing over a segment file</a>), and what becomes of it after
+that is the program's: the files it has taken stay on the disk until it
+sends, moves or deletes them. Most storage trouble is files piling up
+there, because the downlink cannot keep up or because whatever takes them
+has stopped. This section says how to plan for that, how to watch for it
+and what to do when it happens.</p>
+<div class="section" id="what-takes-up-the-space">
+<h2><a class="toc-backref" href="#toc-entry-20">What takes up the space</a></h2>
+<p>Three kinds of file are in a log's directory:</p>
+<ol class="arabic simple">
+<li><strong>The file being written.</strong> One per log, at most <tt class="docutils literal">seg_size_max</tt> bytes.</li>
+<li><strong>Filled files not yet handed over.</strong> Normally none: <tt class="docutils literal">send</tt> is called
+as each one fills, and at the next start for any found then.</li>
+<li><strong>Files ``send`` has taken and not yet got rid of.</strong> These are renamed
+out of the log's naming pattern -- a program usually adds a suffix of
+its own -- and wait there until the program deals with them. tcspecial,
+for example, adds <tt class="docutils literal">.segsend</tt> and runs a program called <tt class="docutils literal">segsend</tt> on
+each, one at a time.</li>
+</ol>
+<p>Each full file is exactly <tt class="docutils literal">seg_size_max</tt> bytes, so the space a log takes
+is very nearly the number of its files times <tt class="docutils literal">seg_size_max</tt>.</p>
+</div>
+<div class="section" id="sizing-the-budget">
+<h2><a class="toc-backref" href="#toc-entry-21">Sizing the budget</a></h2>
+<p>Work out the most the files of the third kind can come to, and give the
+log at least that much space, with room to spare.</p>
+<ol class="arabic simple">
+<li><strong>Find how fast the log fills.</strong> Add up the records written each second
+and the bytes each takes, payload and bookkeeping (see <a class="reference internal" href="#record-formats">Record
+Formats</a>). Call it <em>R</em> bytes a second.</li>
+<li><strong>Find the longest time nothing can go down.</strong> The longest gap between
+ground passes, plus the longest a pass can be missed. Call it <em>T</em>
+seconds.</li>
+<li><strong>Multiply, and add a margin.</strong> <em>R</em> × <em>T</em> is what piles up while
+nothing leaves; double it, at least, for the passes that are short or
+lost. A log written at 200 bytes a second through a 12-hour gap gathers
+200 × 43,200 = 8,640,000 bytes, about 8.3 MiB: give it 17 MiB or more.</li>
+<li><strong>Check the file count.</strong> With 64 KiB segment files, 17 MiB is about 272
+files. Every start scans the log's directory (see <a class="reference internal" href="#handing-over-a-segment-file">Handing over a
+segment file</a>), so a budget of many thousands of small files makes
+each start slower; a larger <tt class="docutils literal">seg_size_max</tt> keeps the count down (see
+<a class="reference internal" href="#choosing-a-segment-file-size">Choosing a segment file size</a>).</li>
+</ol>
+</div>
+<div class="section" id="keeping-the-log-on-a-file-system-of-its-own">
+<h2><a class="toc-backref" href="#toc-entry-22">Keeping the log on a file system of its own</a></h2>
+<p>Put the log directory on a file system of its own, a partition or a
+loop-mounted image, so that a log that fills its space fills nothing
+else, and the rest of the system keeps the space it needs. On a desk, an
+image file does; a vehicle gives the log a partition sized as above.</p>
+<pre class="code console literal-block">
+<span class="generic prompt">$ </span>truncate<span class="whitespace"> </span>-s<span class="whitespace"> </span>32M<span class="whitespace"> </span>telemetry.img<span class="whitespace">
+</span><span class="generic prompt">$ </span>mkfs.ext4<span class="whitespace"> </span>-q<span class="whitespace"> </span>telemetry.img<span class="whitespace">
+</span><span class="generic prompt">$ </span>sudo<span class="whitespace"> </span>mkdir<span class="whitespace"> </span>-p<span class="whitespace"> </span>/var/opt/tcs/telemetry<span class="whitespace">
+</span><span class="generic prompt">$ </span>sudo<span class="whitespace"> </span>mount<span class="whitespace"> </span>-o<span class="whitespace"> </span>loop<span class="whitespace"> </span>telemetry.img<span class="whitespace"> </span>/var/opt/tcs/telemetry
+</pre>
+<p>A disk quota on the user that writes the log does as well where a file
+system cannot be given.</p>
+</div>
+<div class="section" id="watching-how-full-it-is">
+<h2><a class="toc-backref" href="#toc-entry-23">Watching how full it is</a></h2>
+<p>Look at three figures, on the vehicle or in what it sends down about
+itself:</p>
+<ol class="arabic">
+<li><p class="first"><strong>How full the file system is.</strong></p>
+<pre class="code console literal-block">
+<span class="generic prompt">$ </span>df<span class="whitespace"> </span>-h<span class="whitespace"> </span>/var/opt/tcs/telemetry<span class="whitespace">
+</span><span class="generic output">Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop7       27M  2.1M   23M   9% /var/opt/tcs/telemetry</span>
+</pre>
+</li>
+<li><p class="first"><strong>How many files are waiting.</strong> With tcspecial's suffix:</p>
+<pre class="code console literal-block">
+<span class="generic prompt">$ </span>ls<span class="whitespace"> </span>/var/opt/tcs/telemetry/*.segsend<span class="whitespace"> </span><span class="punctuation">|</span><span class="whitespace"> </span>wc<span class="whitespace"> </span>-l<span class="whitespace">
+</span><span class="generic output">3</span>
+</pre>
+<p>One or two is a log being handed over as it should be. A count that
+grows from pass to pass is a downlink that is falling behind, or a
+program taking the files that has stopped.</p>
+</li>
+<li><p class="first"><strong>How much space they take.</strong></p>
+<pre class="code console literal-block">
+<span class="generic prompt">$ </span>du<span class="whitespace"> </span>-ch<span class="whitespace"> </span>/var/opt/tcs/telemetry/*.segsend<span class="whitespace"> </span><span class="punctuation">|</span><span class="whitespace"> </span>tail<span class="whitespace"> </span>-1<span class="whitespace">
+</span><span class="generic output">192K    total</span>
+</pre>
+</li>
+</ol>
+<p>A tcspecial whose <tt class="docutils literal">segsend</tt> is not there, or cannot be run, says so in
+every beacon, whose status flag reads <tt class="docutils literal"><span class="pre">ask-status</span></tt>, and QUERY_STATUS
+says which it is. Its filled files wait, as above, until a start that has
+a <tt class="docutils literal">segsend</tt>.</p>
+</div>
+<div class="section" id="when-the-downlink-falls-behind">
+<h2><a class="toc-backref" href="#toc-entry-24">When the downlink falls behind</a></h2>
+<p>When the waiting files grow faster than they go down, choose one of these,
+in this order:</p>
+<ol class="arabic">
+<li><p class="first"><strong>Send less.</strong> Lower the rate at which records are written, or log
+fewer things, until the waiting count stops growing.</p>
+</li>
+<li><p class="first"><strong>Send what matters first.</strong> The program that takes the files may send
+the newest first, so that the ground sees what is happening now, and
+catch up on the older ones later.</p>
+</li>
+<li><p class="first"><strong>Free space a file at a time.</strong> Delete the oldest waiting files, or
+every other one to thin the log evenly. Each file's name holds the time
+it was made, so a plain sort lists them oldest first:</p>
+<pre class="code console literal-block">
+<span class="generic prompt">$ </span>ls<span class="whitespace"> </span>/var/opt/tcs/telemetry/*.segsend<span class="whitespace"> </span><span class="punctuation">|</span><span class="whitespace"> </span>sort<span class="whitespace"> </span><span class="punctuation">|</span><span class="whitespace"> </span>head<span class="whitespace"> </span>-n<span class="whitespace"> </span><span class="literal number">10</span><span class="whitespace"> </span><span class="punctuation">|</span><span class="whitespace"> </span>xargs<span class="whitespace"> </span>rm<span class="whitespace"> </span>--
+</pre>
+<p>A reader reports each missing file as a gap and reads on (see
+<a class="reference internal" href="#advantages-when-things-go-wrong">Advantages when things go wrong</a>); what is lost is that file's
+records, and at most one more that straddled its boundary. Delete only
+files that have been handed over -- those with the program's suffix --
+never the one being written or a file still in the log's pattern.</p>
+</li>
+</ol>
+</div>
+<div class="section" id="when-the-space-runs-out">
+<h2><a class="toc-backref" href="#toc-entry-25">When the space runs out</a></h2>
+<p>Nothing stops at once. The write that finds no room fails; the file it
+was writing is given up, handed to <tt class="docutils literal">send</tt> and replaced by a fresh one,
+and the caller is told with <tt class="docutils literal">IoError</tt> (see <a class="reference internal" href="#when-a-write-fails">When a write fails</a>). Each
+write after that tries again, and succeeds as soon as there is room. So
+the records written while the space is full are lost, and nothing before
+them. Free some space, by any of the ways above, and the log carries on by
+itself.</p>
+</div>
+<div class="section" id="after-a-restart">
+<h2><a class="toc-backref" href="#toc-entry-26">After a restart</a></h2>
+<p>At every start <tt class="docutils literal"><span class="pre">LogWrite::new</span></tt> hands each segment file it finds in the
+log's pattern to <tt class="docutils literal">send</tt>: the file that was being written when the
+program stopped, and any filled ones it had not yet handed over. Files the
+program had already taken, renamed out of the pattern, are its own to
+pick up; tcspecial hands every <tt class="docutils literal">.segsend</tt> file it finds to <tt class="docutils literal">segsend</tt>
+again as it starts. So a restart sends nothing twice from Tcslog's side
+and loses nothing on the disk, but the files waiting then still need room
+until they have gone.</p>
+</div>
+</div>
 <div class="section" id="functions">
-<h1><a class="toc-backref" href="#toc-entry-19">Functions</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-27">Functions</a></h1>
 <p>Everything below is reached through the crate root, for example
 <tt class="docutils literal">use <span class="pre">tcslog::LogWrite;</span></tt>. Reading and writing both advance internal
 state, so those methods take <tt class="docutils literal">&amp;mut self</tt>.</p>
 <div class="section" id="writing-logwrite">
-<h2><a class="toc-backref" href="#toc-entry-20">Writing: LogWrite</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-28">Writing: LogWrite</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal"><span class="pre">LogWrite::new(dir,</span> prefix, suffix, seg_size_max, format, handler) <span class="pre">-&gt;</span> Result&lt;LogWrite&lt;H&gt;, LogError&gt;</tt></dt>
 <dd><p class="first">Begins writing a log, in a new session. Every segment file already in
@@ -1282,7 +1436,7 @@ know.</dd>
 </dl>
 </div>
 <div class="section" id="reading-logread">
-<h2><a class="toc-backref" href="#toc-entry-21">Reading: LogRead</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-29">Reading: LogRead</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal"><span class="pre">LogRead::new(dir,</span> prefix, suffix) <span class="pre">-&gt;</span> Result&lt;LogRead, LogError&gt;</tt></dt>
 <dd><p class="first">Opens an existing log for reading. No segment file is opened yet: the
@@ -1382,7 +1536,7 @@ read that ended the log still report the files it opened.</dd>
 </dl>
 </div>
 <div class="section" id="callbacks-writecallbacks">
-<h2><a class="toc-backref" href="#toc-entry-22">Callbacks: WriteCallbacks</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-30">Callbacks: WriteCallbacks</a></h2>
 <p>A trait, implemented on whatever the callbacks need to reach. The
 writer is generic over the implementation, so it sits inside the
 <tt class="docutils literal">LogWrite</tt> with no allocation and no dynamic dispatch, and a call
@@ -1491,7 +1645,7 @@ is the contract working as intended rather than something lost: once
 <tt class="docutils literal">send</tt> has taken a file, the library accounts for it no further.</p>
 </div>
 <div class="section" id="results-and-errors">
-<h2><a class="toc-backref" href="#toc-entry-23">Results and errors</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-31">Results and errors</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal">ReadResult</tt></dt>
 <dd>What one successful read produced. <tt class="docutils literal">n</tt> is the number of payload
@@ -1657,7 +1811,7 @@ this build cannot read.</dd>
 </div>
 </div>
 <div class="section" id="calling-from-c-c">
-<h1><a class="toc-backref" href="#toc-entry-24">Calling From C/C++</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-32">Calling From C/C++</a></h1>
 <p>The code producing telemetry on a flight system is often C or C++, and
 a library that code cannot call is one that does not get used where the
 data is. So a C or C++ program reaches the same two interfaces through
@@ -1678,7 +1832,7 @@ exactly as a C program does. <tt class="docutils literal">make <span class="pre"
 smoke test once as C11 and once as C++11 and runs both, so a header
 that only one of the two compilers accepted would fail the tests.</p>
 <div class="section" id="installing">
-<h2><a class="toc-backref" href="#toc-entry-25">Installing</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-33">Installing</a></h2>
 <p>Everything installs under <tt class="docutils literal">/opt/tcs</tt>, the tree the TCS packages share,
 which is FHS 3.0's <tt class="docutils literal"><span class="pre">/opt/&lt;package&gt;</span></tt>, in two packages, since a package
 with operational code holds nothing else. <tt class="docutils literal">tcslog</tt>, the operational
@@ -1886,7 +2040,7 @@ fixed when the library is built and a C caller cannot supply it. See
 reports <tt class="docutils literal">TCSLOG_STATUS_TIMER_RESOLUTION_ZERO</tt> when a writer is opened.</p>
 </div>
 <div class="section" id="how-the-interface-is-shaped">
-<h2><a class="toc-backref" href="#toc-entry-26">How the interface is shaped</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-34">How the interface is shaped</a></h2>
 <p>Every function returns a <tt class="docutils literal">TcslogStatus</tt>, and everything the caller
 wants back is written through a pointer argument. That is what lets a C
 caller check an outcome without ambiguity: no status can be confused
@@ -1941,7 +2095,7 @@ recognize, so a program compiled against an older header still prints
 something.</p>
 </div>
 <div class="section" id="writing">
-<h2><a class="toc-backref" href="#toc-entry-27">Writing</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-35">Writing</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal">tcslog_write_open(dir, prefix, suffix, seg_size_max, format_tag, fixed_len, cb, out)</tt></dt>
 <dd>Begins writing, as <tt class="docutils literal"><span class="pre">LogWrite::new</span></tt> does and with the same
@@ -1987,7 +2141,7 @@ report.</p>
 </dl>
 </div>
 <div class="section" id="reading">
-<h2><a class="toc-backref" href="#toc-entry-28">Reading</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-36">Reading</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal">tcslog_read_open(dir, prefix, suffix, out)</tt></dt>
 <dd>Begins reading, as <tt class="docutils literal"><span class="pre">LogRead::new</span></tt> does.</dd>
@@ -2051,7 +2205,7 @@ this one. A buffer that overflowed once is too small for the log, and
 the remedy is a bigger buffer next time rather than a retry now.</p>
 </div>
 <div class="section" id="callbacks-from-c-c">
-<h2><a class="toc-backref" href="#toc-entry-29">Callbacks from C/C++</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-37">Callbacks from C/C++</a></h2>
 <p>A writer is given its callbacks when it is opened, in a
 <tt class="docutils literal">TcslogCallbacks</tt> that also carries the context they are handed back:</p>
 <pre class="literal-block">
@@ -2105,7 +2259,7 @@ there must be no file at the path it was given and none matching the
 log's naming pattern. See <a class="reference internal" href="#callbacks-writecallbacks">Callbacks: WriteCallbacks</a>.</p>
 </div>
 <div class="section" id="the-c-interface">
-<h2><a class="toc-backref" href="#toc-entry-30">The C++ interface</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-38">The C++ interface</a></h2>
 <p>A C++ program may call the C functions above directly, and everything in
 this chapter applies to it. The same header, <tt class="docutils literal">tcslogc.h</tt>, has the
 alternative, which only C++ sees: the same interface in classes named as
@@ -2163,7 +2317,7 @@ which is built with those flags and replaces the global <tt class="docutils lite
 with one that counts, and checks that the count stays at zero.</p>
 </div>
 <div class="section" id="allocation-in-the-c-c-binding">
-<h2><a class="toc-backref" href="#toc-entry-31">Allocation in the C/C++ binding</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-39">Allocation in the C/C++ binding</a></h2>
 <p>Writing, reading, flushing, and the queries allocate nothing, as in the
 library: a record is read into the caller's buffer, and the path handed
 to <tt class="docutils literal">send</tt> is built in a buffer the writer reserved when it was opened.
@@ -2186,7 +2340,7 @@ failure does not allocate.</li>
 address sanitizer, which checks that every handle opened is freed.</p>
 </div>
 <div class="section" id="panics-do-not-cross-the-boundary">
-<h2><a class="toc-backref" href="#toc-entry-32">Panics do not cross the boundary</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-40">Panics do not cross the boundary</a></h2>
 <p>Letting a panic unwind out of a C or C++ function is undefined behaviour, so
 every function catches one and reports <tt class="docutils literal">TCSLOG_STATUS_PANIC</tt> instead.
 A caller that sees it should treat the handle as unusable: the panic
@@ -2194,7 +2348,7 @@ happened part way through an operation and the binding cannot say how
 far.</p>
 </div>
 <div class="section" id="a-complete-program">
-<h2><a class="toc-backref" href="#toc-entry-33">A complete program</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-41">A complete program</a></h2>
 <p>Writing a log and reading it back:</p>
 <pre class="code c literal-block">
 <span class="comment preproc">#include</span><span class="whitespace"> </span><span class="comment preprocfile">&lt;stdio.h&gt;</span><span class="comment preproc">
@@ -2296,7 +2450,7 @@ C and C++, which costs only an explicit cast from <tt class="docutils literal">v
 </div>
 </div>
 <div class="section" id="calling-from-python-3">
-<h1><a class="toc-backref" href="#toc-entry-34">Calling From Python 3</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-42">Calling From Python 3</a></h1>
 <p>A Python 3 program reaches the same two interfaces through the
 <tt class="docutils literal">tcslog</tt> package in <tt class="docutils literal"><span class="pre">tcslog-py</span></tt>. It is pure Python over <tt class="docutils literal">ctypes</tt>,
 calling the very functions of the C ABI a C or C++ program calls, so it
@@ -2304,7 +2458,7 @@ needs nothing compiled beyond that library and has no dependencies
 outside the standard library. A log written from Python is read from
 Rust or C/C++, and the other way round.</p>
 <div class="section" id="installing-the-package">
-<h2><a class="toc-backref" href="#toc-entry-35">Installing the package</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-43">Installing the package</a></h2>
 <p><tt class="docutils literal">make install</tt>, described under <a class="reference internal" href="#installing">Installing</a> in <a class="reference internal" href="#calling-from-c-c">Calling From
 C/C++</a>, installs the package along with the header and libraries, into
 <tt class="docutils literal"><span class="pre">lib/python3/site-packages</span></tt> under <tt class="docutils literal">/opt/tcs</tt>, or under the
@@ -2326,7 +2480,7 @@ loader's search path, which <tt class="docutils literal">LD_LIBRARY_PATH</tt> ex
 sits in. So an installed package needs neither variable.</p>
 </div>
 <div class="section" id="how-the-python-interface-is-shaped">
-<h2><a class="toc-backref" href="#toc-entry-36">How the Python interface is shaped</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-44">How the Python interface is shaped</a></h2>
 <p>The names are the Rust crate's, with Python's conventions where the two
 differ:</p>
 <table border="1" class="docutils">
@@ -2512,7 +2666,7 @@ object and returns the bytes the record occupied, its data header
 included.</p>
 </div>
 <div class="section" id="callbacks-from-python">
-<h2><a class="toc-backref" href="#toc-entry-37">Callbacks from Python</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-45">Callbacks from Python</a></h2>
 <p>A writer's callbacks are the methods of a <tt class="docutils literal">tcslog.WriteCallbacks</tt>
 subclass, passed as the last argument when it is opened:</p>
 <pre class="literal-block">
@@ -2545,7 +2699,7 @@ handed the descriptor of a file the library still owns, as in C/C++,
 and must not close it.</p>
 </div>
 <div class="section" id="allocation-in-python">
-<h2><a class="toc-backref" href="#toc-entry-38">Allocation in Python</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-46">Allocation in Python</a></h2>
 <p>The library underneath allocates nothing to write or read a record,
 and the package keeps to that as far as Python allows. <tt class="docutils literal">LogRead.read</tt>
 places the record in the caller's buffer rather than returning a new
@@ -2575,7 +2729,7 @@ per iterator, as <tt class="docutils literal"><span class="pre">LogRead::iter</s
 </ul>
 </div>
 <div class="section" id="a-complete-python-program">
-<h2><a class="toc-backref" href="#toc-entry-39">A complete Python program</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-47">A complete Python program</a></h2>
 <p>Writing a log and reading it back:</p>
 <pre class="code python literal-block">
 <span class="keyword namespace">import</span><span class="whitespace"> </span><span class="name namespace">tempfile</span><span class="whitespace">
@@ -2619,9 +2773,9 @@ drives the binding through.</p>
 </div>
 </div>
 <div class="section" id="theory-of-operation">
-<h1><a class="toc-backref" href="#toc-entry-40">Theory of Operation</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-48">Theory of Operation</a></h1>
 <div class="section" id="what-a-segment-file-carries">
-<h2><a class="toc-backref" href="#toc-entry-41">What a segment file carries</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-49">What a segment file carries</a></h2>
 <p>Everything in this section rests on three things each segment file
 records about itself, beyond the telemetry:</p>
 <dl class="docutils">
@@ -2644,7 +2798,7 @@ the unusable front of one.</dd>
 </dl>
 </div>
 <div class="section" id="the-writer">
-<h2><a class="toc-backref" href="#toc-entry-42">The writer</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-50">The writer</a></h2>
 <p><tt class="docutils literal"><span class="pre">LogWrite::new</span></tt> hands over whatever segment files it finds, so the
 library stops accounting for their storage, and then starts a session by
 creating that session's first segment file. Each new file is named for
@@ -2675,7 +2829,7 @@ owed. A record spanning several files therefore rolls several times, and
 stranded in a file nobody was told about.</p>
 </div>
 <div class="section" id="the-clock-a-writer-keeps">
-<h2><a class="toc-backref" href="#toc-entry-43">The clock a writer keeps</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-51">The clock a writer keeps</a></h2>
 <p>A segment file's identifier is the time it was created, in nanoseconds
 since the UNIX epoch, and a reader relies on those identifiers sorting
 into the order the files were written: it collects the files by name,
@@ -2744,7 +2898,7 @@ however long it lasted; the standard library exposes no clock that counts
 suspended time.</p>
 </div>
 <div class="section" id="learning-the-timer-resolution">
-<h2><a class="toc-backref" href="#toc-entry-44">Learning the timer resolution</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-52">Learning the timer resolution</a></h2>
 <p>The retry above rests on the supplied <tt class="docutils literal">TIMER_RESOLUTION</tt> really being as
 coarse as the clock. That figure is awkward to establish: it is a property
 of the machine, the standard library does not report it, and the sleep it
@@ -2780,7 +2934,7 @@ discover that it cannot widen its way out -- and why an unset
 than corrected here.</p>
 </div>
 <div class="section" id="the-cost-of-filling-every-file">
-<h2><a class="toc-backref" href="#toc-entry-45">The cost of filling every file</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-53">The cost of filling every file</a></h2>
 <p>Letting a record begin wherever there is room means a record's
 bookkeeping can straddle a boundary, with its payload length split across
 two files. This is a deliberate trade, and it has a price worth stating
@@ -2798,7 +2952,7 @@ unambiguous evidence of damage rather than something the writer does in
 the ordinary course of events.</p>
 </div>
 <div class="section" id="when-a-write-fails">
-<h2><a class="toc-backref" href="#toc-entry-46">When a write fails</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-54">When a write fails</a></h2>
 <p>If writing to a segment file fails, the file is given up rather than
 retried: its contents can no longer be trusted. It is closed and handed
 to <tt class="docutils literal">send</tt>, a fresh file is opened so the next write has somewhere to
@@ -2811,7 +2965,7 @@ log. The error says that record did not make it; the next call carries
 on.</p>
 </div>
 <div class="section" id="the-reader">
-<h2><a class="toc-backref" href="#toc-entry-47">The reader</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-55">The reader</a></h2>
 <p><tt class="docutils literal"><span class="pre">LogRead::new</span></tt> lists the directory, keeps the files whose names match
 the prefix and suffix, and sorts them by the identifiers in those names.
 Since an identifier is the time the file was created, that sorts them
@@ -2835,7 +2989,7 @@ that the next read starts at the following record.</li>
 </ol>
 </div>
 <div class="section" id="before-a-segment-file-may-be-used">
-<h2><a class="toc-backref" href="#toc-entry-48">Before a segment file may be used</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-56">Before a segment file may be used</a></h2>
 <p>A file must satisfy all of the following, or it is passed over:</p>
 <ul class="simple">
 <li>it opens, and its length can be obtained;</li>
@@ -2856,7 +3010,7 @@ file and a missing one are therefore reported alike, which is the
 behaviour a caller can actually rely on.</p>
 </div>
 <div class="section" id="crossing-from-one-segment-file-into-the-next">
-<h2><a class="toc-backref" href="#toc-entry-49">Crossing from one segment file into the next</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-57">Crossing from one segment file into the next</a></h2>
 <p>A record may span files, so mid-record the reader crosses into the next
 one. Before consuming a single byte of it, three things must hold.</p>
 <p><strong>The new file must owe exactly what is outstanding.</strong> If the reader has
@@ -2912,7 +3066,7 @@ the resynchronize flag, and reports <tt class="docutils literal">ReadTruncated</
 files missing and the number of payload bytes that did reach the caller.</p>
 </div>
 <div class="section" id="losses-ahead-of-a-session">
-<h2><a class="toc-backref" href="#toc-entry-50">Losses ahead of a session</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-58">Losses ahead of a session</a></h2>
 <p>Both checks above happen at a crossing, so neither can see files lost
 <em>before</em> the first surviving file of a session: nothing crosses into it,
 and what it says it is owed describes a record whose opening files are
@@ -2925,7 +3079,7 @@ did survive are still returned by later reads.</p>
 lost would begin part way through it and report nothing at all.</p>
 </div>
 <div class="section" id="resynchronizing">
-<h2><a class="toc-backref" href="#toc-entry-51">Resynchronizing</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-59">Resynchronizing</a></h2>
 <p>With the flag set, the next read finds the start of the next whole
 record. It opens segment files in turn until one offers a record
 boundary:</p>
@@ -2946,7 +3100,7 @@ still to come, but not where the record started, and without its
 bookkeeping a whole payload cannot be told from the tail of one.</p>
 </div>
 <div class="section" id="recovering-a-record-whose-bookkeeping-was-lost">
-<h2><a class="toc-backref" href="#toc-entry-52">Recovering a record whose bookkeeping was lost</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-60">Recovering a record whose bookkeeping was lost</a></h2>
 <p>There is one case where arithmetic settles it, and the reader tries it
 before giving up. Suppose exactly one segment file is missing, the file
 after it continues a record, and that record's length was known before
@@ -2979,7 +3133,7 @@ cannot be reconstructed, and <tt class="docutils literal">Fixed</tt> has no per-
 a gap to swallow.</p>
 </div>
 <div class="section" id="progress-is-guaranteed">
-<h2><a class="toc-backref" href="#toc-entry-53">Progress is guaranteed</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-61">Progress is guaranteed</a></h2>
 <p>Wherever the reader arms the resynchronize flag, the next read makes
 progress. Finding the next record start either opens a file successfully,
 clearing the flag and yielding the next record, or runs out of files and
@@ -2991,7 +3145,7 @@ the reader, and simply read again.</p>
 </div>
 </div>
 <div class="section" id="what-a-caller-should-do-with-each-outcome">
-<h1><a class="toc-backref" href="#toc-entry-54">What a caller should do with each outcome</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-62">What a caller should do with each outcome</a></h1>
 <p>Reading a log produces one of six outcomes. What each asks of a caller
 follows; that the reader is always fit to continue is the subject of
 <a class="reference internal" href="#progress-is-guaranteed">Progress is guaranteed</a>.</p>
@@ -3028,7 +3182,7 @@ that reads until the log is finished and treats everything else as an
 annotation on the records it got.</p>
 </div>
 <div class="section" id="see-also">
-<h1><a class="toc-backref" href="#toc-entry-55">See Also</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-63">See Also</a></h1>
 <dl class="docutils">
 <dt><a class="reference external" href="https://vomlehn.github.io/tcslog/docs/design.html">Tcslog design</a></dt>
 <dd>The Tcslog specification: the on-disk format, the public interfaces,
