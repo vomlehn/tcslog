@@ -117,9 +117,14 @@ WRAPPER_CXXFLAGS := -Wall -Wextra -Werror -pedantic -std=c++11 \
 # What `make capi-memcheck` adds. -g so a report names lines rather
 # than addresses, and no optimization so the frames are the real ones.
 CAPI_SAN_FLAGS := -fsanitize=address,undefined -fno-omit-frame-pointer -g -O0
-# Where cargo puts the staticlib the smoke test links. `make release`
-# does not move it, because RELEASE reaches cargo and not this.
-CARGO_TARGET_DIR ?= target/debug
+# Where cargo puts what it builds: target, or CARGO_TARGET_DIR where that
+# is set, as portable-packages sets it for its container's build. The
+# staticlib the smoke test links is in DEBUG_DIR; `make release` does not
+# move it, because RELEASE reaches cargo and not this. What is installed
+# is in RELEASE_DIR.
+CARGO_OUT   := $(or $(CARGO_TARGET_DIR),target)
+DEBUG_DIR   := $(CARGO_OUT)/debug
+RELEASE_DIR := $(CARGO_OUT)/release
 
 # Default target
 .PHONY: all
@@ -205,12 +210,12 @@ capi-test:		## Run the C binding's smoke test as C and as C++
 	trap 'rm -rf "$$tmp"' EXIT; \
 	mkdir $$tmp/c $$tmp/cxx; \
 	$(CC) $(CAPI_CFLAGS) -o $$tmp/smoke-c tcslogc/examples/smoke.c \
-		-I tcslogc/include -L $(CARGO_TARGET_DIR) -l:libtcslogc.a; \
+		-I tcslogc/include -L $(DEBUG_DIR) -l:libtcslogc.a; \
 	$(CXX) $(CAPI_CXXFLAGS) -o $$tmp/smoke-cxx tcslogc/examples/smoke.c \
-		-I tcslogc/include -L $(CARGO_TARGET_DIR) -l:libtcslogc.a; \
+		-I tcslogc/include -L $(DEBUG_DIR) -l:libtcslogc.a; \
 	$(CXX) $(WRAPPER_CXXFLAGS) -o $$tmp/wrapper \
 		tcslogc/examples/wrapper.cpp \
-		-I tcslogc/include -L $(CARGO_TARGET_DIR) -l:libtcslogc.a; \
+		-I tcslogc/include -L $(DEBUG_DIR) -l:libtcslogc.a; \
 	mkdir $$tmp/wrap; \
 	echo "-- as C"; $$tmp/smoke-c $$tmp/c; \
 	echo "-- as C++"; $$tmp/smoke-cxx $$tmp/cxx; \
@@ -225,7 +230,7 @@ capi-test:		## Run the C binding's smoke test as C and as C++
 python-test:		## Run the Python 3 interface's tests
 	@echo "Running the Python 3 interface tests..."
 	cargo build $(RELEASE) -p tcslogc
-	TCSLOG_LIB=$(abspath $(CARGO_TARGET_DIR))/libtcslogc.so \
+	TCSLOG_LIB=$(abspath $(DEBUG_DIR))/libtcslogc.so \
 		PYTHONPATH=$(abspath tcslog-py) \
 		$(PYTHON) -m unittest discover -s tcslog-py/tests
 	@echo "[OK] Python 3 interface tests passed"
@@ -252,13 +257,13 @@ capi-memcheck:		## Run the C/C++ smoke test under ASan and UBSan
 	mkdir $$tmp/c $$tmp/cxx; \
 	$(CC) $(CAPI_CFLAGS) $(CAPI_SAN_FLAGS) -o $$tmp/smoke-c \
 		tcslogc/examples/smoke.c \
-		-I tcslogc/include -L $(CARGO_TARGET_DIR) -l:libtcslogc.a; \
+		-I tcslogc/include -L $(DEBUG_DIR) -l:libtcslogc.a; \
 	$(CXX) $(CAPI_CXXFLAGS) $(CAPI_SAN_FLAGS) -o $$tmp/smoke-cxx \
 		tcslogc/examples/smoke.c \
-		-I tcslogc/include -L $(CARGO_TARGET_DIR) -l:libtcslogc.a; \
+		-I tcslogc/include -L $(DEBUG_DIR) -l:libtcslogc.a; \
 	$(CXX) $(WRAPPER_CXXFLAGS) $(CAPI_SAN_FLAGS) -o $$tmp/wrapper \
 		tcslogc/examples/wrapper.cpp \
-		-I tcslogc/include -L $(CARGO_TARGET_DIR) -l:libtcslogc.a; \
+		-I tcslogc/include -L $(DEBUG_DIR) -l:libtcslogc.a; \
 	mkdir $$tmp/wrap; \
 	export ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1; \
 	echo "-- as C"; $$tmp/smoke-c $$tmp/c; \
@@ -371,9 +376,9 @@ install-tcslog: docs tcs-helpers
 	@echo "Installing tcslog $(VERSION) to $(DESTDIR)$(PREFIX)..."
 	cargo build --release -p tcslogc
 	install -D -m 644 -t $(INCDIR) $(CAPI_HEADERS)
-	install -D -m 644 target/release/libtcslogc.so $(LIBDIR)/$(SONAME)
+	install -D -m 644 $(RELEASE_DIR)/libtcslogc.so $(LIBDIR)/$(SONAME)
 	ln -sf $(SONAME) $(LIBDIR)/libtcslogc.so
-	install -D -m 644 target/release/libtcslogc.a $(LIBDIR)/libtcslogc.a
+	install -D -m 644 $(RELEASE_DIR)/libtcslogc.a $(LIBDIR)/libtcslogc.a
 	if [ "$(STRIP)" = 1 ]; then \
 		strip --strip-unneeded $(LIBDIR)/$(SONAME); \
 		strip --strip-debug $(LIBDIR)/libtcslogc.a; \
@@ -421,7 +426,7 @@ install-tcslog: docs tcs-helpers
 install-tcslog-gen: tcs-helpers
 	@echo "Installing tcslog-gen $(VERSION) to $(DESTDIR)$(PREFIX)..."
 	cargo build --release -p tcslog-gen
-	install -D -m 755 -t $(BINDIR) $(addprefix target/release/,$(PROGRAMS))
+	install -D -m 755 -t $(BINDIR) $(addprefix $(RELEASE_DIR)/,$(PROGRAMS))
 	if [ "$(STRIP)" = 1 ]; then \
 		strip --strip-unneeded $(addprefix $(BINDIR)/,$(PROGRAMS)); \
 	fi

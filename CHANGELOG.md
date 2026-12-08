@@ -23,6 +23,9 @@ format where it was. Each entry below says whether the stored format moved.
   install the committed `tcslogc.h` rather than regenerating it, which
   needed cbindgen wherever packages were built and stopped the Ubuntu
   22.04 build of 0.7.0's packages.
+- The packages take what they install from where cargo built it,
+  `CARGO_TARGET_DIR` where that is set, as portable-packages sets it,
+  rather than always `target/release`.
 
 ## [0.7.0] - 2026-12-08
 
