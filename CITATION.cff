@@ -13,8 +13,8 @@ abstract: >-
   C/C++ and Python write one format, each reading what the others wrote.
 authors:
   - name: "TCSpecial Team"
-version: 0.6.0
-date-released: 2026-10-31
+version: 0.7.0
+date-released: 2026-12-08
 license:
   - MIT
   - Apache-2.0
