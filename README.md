@@ -123,10 +123,10 @@ From a checkout, with the two checkouts the tests and the packaging use
 beside it:
 
 ```sh
-make install-tools
-cp .cargo/config.toml.example .cargo/config.toml
 git clone https://github.com/vomlehn/tcs-helpers.git ../tcs-helpers
 git clone https://github.com/vomlehn/tcslog-tools.git ../tcslog-tools
+make install-tools
+cp .cargo/config.toml.example .cargo/config.toml
 make build
 make test
 make check

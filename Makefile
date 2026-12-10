@@ -325,7 +325,8 @@ rust-current: tcs-helpers	## Fail unless Rust is the newest stable
 # packages and make lint-packages need.
 .PHONY: install-tools
 install-tools:		## Install the tools building this needs
-	bin/install-tools $(if $(filter 1,$(DRY_RUN)),--dry-run) \
+	TCS_HELPERS=$(TCS_HELPERS) bin/install-tools \
+		$(if $(filter 1,$(DRY_RUN)),--dry-run) \
 		$(if $(filter 0,$(PACKAGING)),--no-packaging)
 
 # Copy everything into place under $(DESTDIR)$(PREFIX): what `make

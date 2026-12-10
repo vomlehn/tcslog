@@ -3345,12 +3345,13 @@ of TCSpecial's, and is used with it or on its own.
 Building and testing
 --------------------
 
-1. Install the tools, and clone the two checkouts the tests and the
-   packaging use beside this one::
+1. Clone the two checkouts the tests and the packaging use beside this
+   one, then install the tools, which ``make install-tools`` takes how to
+   install from tcs-helpers::
 
-      make install-tools
       git clone https://github.com/vomlehn/tcs-helpers.git ../tcs-helpers
       git clone https://github.com/vomlehn/tcslog-tools.git ../tcslog-tools
+      make install-tools
 
 2. Say the machine's timer resolution, which the writer is built with
    and nothing guesses (see `The timer resolution`_): copy the example,

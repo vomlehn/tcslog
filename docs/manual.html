@@ -3769,12 +3769,13 @@ of TCSpecial's, and is used with it or on its own.</p>
 <div class="section" id="building-and-testing">
 <h2><a class="toc-backref" href="#toc-entry-82">Building and testing</a></h2>
 <ol class="arabic">
-<li><p class="first">Install the tools, and clone the two checkouts the tests and the
-packaging use beside this one:</p>
+<li><p class="first">Clone the two checkouts the tests and the packaging use beside this
+one, then install the tools, which <tt class="docutils literal">make <span class="pre">install-tools</span></tt> takes how to
+install from tcs-helpers:</p>
 <pre class="literal-block">
-make install-tools
 git clone https://github.com/vomlehn/tcs-helpers.git ../tcs-helpers
 git clone https://github.com/vomlehn/tcslog-tools.git ../tcslog-tools
+make install-tools
 </pre>
 </li>
 <li><p class="first">Say the machine's timer resolution, which the writer is built with
