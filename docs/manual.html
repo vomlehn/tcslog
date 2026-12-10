@@ -1233,7 +1233,16 @@ use tcslog::{
     Format, LogError, LogRead, LogWrite, SEGMENT_FILE_HEADER_LEN,
 };
 
-fn main() -&gt; Result&lt;(), LogError&gt; {
+fn main() {
+    // An error said in words, rather than in the Debug form that
+    // returning it from main would print.
+    if let Err(e) = run() {
+        eprintln!(&quot;demo: {e}&quot;);
+        std::process::exit(1);
+    }
+}
+
+fn run() -&gt; Result&lt;(), LogError&gt; {
     std::fs::create_dir_all(&quot;demo-log&quot;)?;
 
     // Write ten records, with segment files of 64 bytes of records each
@@ -3733,8 +3742,9 @@ set</a>.</dd>
 make it: make it first, as <tt class="docutils literal"><span class="pre">write-log.py</span></tt> does with
 <tt class="docutils literal">os.makedirs</tt>.</dd>
 <dt><tt class="docutils literal">NoSegmentFiles</tt>: <tt class="docutils literal">no segment files</tt>, opening a reader</dt>
-<dd>No file in the directory is named with that prefix and suffix. Check
-them against the files' names: in <tt class="docutils literal"><span class="pre">tlm-18ef-f418-51e5-5d06.seg</span></tt>,
+<dd>No file in the directory is named with that prefix and suffix. Python
+says which it looked for: <tt class="docutils literal">no segment files in DIR named
+PREFIX*SUFFIX</tt>. Check them against the files' names: in <tt class="docutils literal"><span class="pre">tlm-18ef-f418-51e5-5d06.seg</span></tt>,
 the prefix is <tt class="docutils literal">tlm-</tt> and the suffix <tt class="docutils literal">.seg</tt>, each with its
 punctuation.</dd>
 <dt><tt class="docutils literal">SegSizeTooSmall</tt>: <tt class="docutils literal">segment size leaves no room for a record</tt></dt>

@@ -1283,14 +1283,22 @@ class LogRead:
         self._headers = (_SegmentHeaderStruct * _HEADER_CHUNK)()
         self._n = ctypes.c_size_t()
         self._pin: Optional[_Pin] = None
-        _raise(
-            _read_open(
-                _path_arg(dir),
-                _path_arg(prefix),
-                _path_arg(suffix),
-                ctypes.byref(self._h),
-            )
+        status = _read_open(
+            _path_arg(dir),
+            _path_arg(prefix),
+            _path_arg(suffix),
+            ctypes.byref(self._h),
         )
+        # The library's words name no directory and no file name, so the
+        # one failure that is most often a wrong directory or name says
+        # which were given.
+        if status == Status.NO_SEGMENT_FILES:
+            raise NoSegmentFiles(
+                f"no segment files in {os.fsdecode(dir)} named "
+                f"{prefix}*{suffix}: check the directory, the prefix and "
+                "the suffix"
+            )
+        _raise(status)
 
     def _handle(self) -> ctypes.c_void_p:
         if not self._h:

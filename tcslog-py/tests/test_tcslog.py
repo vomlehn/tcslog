@@ -174,8 +174,17 @@ class Scenarios(unittest.TestCase):
             )
 
     def test_no_log_to_read(self) -> None:
-        with self.assertRaises(tcslog.NoSegmentFiles):
+        with self.assertRaises(tcslog.NoSegmentFiles) as raised:
             tcslog.LogRead(self.dir, PREFIX, SUFFIX)
+        # Says where it looked and for what, so that a wrong directory or
+        # name can be seen in the message.
+        said = str(raised.exception)
+        self.assertIn(str(self.dir), said)
+        self.assertIn(PREFIX, said)
+        self.assertIn(SUFFIX, said)
+        self.assertEqual(
+            raised.exception.status, tcslog.Status.NO_SEGMENT_FILES
+        )
 
     def test_read_overflow(self) -> None:
         payload = bytes(ord("a") + i % 26 for i in range(200))

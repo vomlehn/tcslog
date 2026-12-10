@@ -178,24 +178,35 @@ struct Args {
 }
 
 /// Parses the command line, creates the directory it names, and writes
-/// a sample log chain there.
+/// a sample log chain there; on an error, says what it was and exits 1.
+fn main() {
+    let args = Args::try_parse().unwrap_or_else(|e| e.exit());
+    // Said in words, as Display has them, rather than in the Debug form
+    // that returning the error from main would print.
+    if let Err(e) = run(args) {
+        eprintln!("sample: {e}");
+        std::process::exit(1);
+    }
+}
+
+/// Does what the command line asks: see [`main`].
 ///
-/// # Returns
+/// # Arguments
 ///
-/// Nothing on success.
+/// * `args` - The command line, parsed.
 ///
 /// # Errors
 ///
-/// Any error creating the directory or writing the log.
+/// Any error creating the directory or writing the log, naming the
+/// directory where it is one about the directory.
 ///
 /// # Panics
 ///
 /// If the directory's path is not valid UTF-8.
-fn main() -> Result<(), Box<dyn Error>> {
-    let args = Args::try_parse().unwrap_or_else(|e| e.exit());
-
+fn run(args: Args) -> Result<(), Box<dyn Error>> {
     let dir = PathBuf::from(args.dir);
-    fs::create_dir_all(&dir)?;
+    fs::create_dir_all(&dir)
+        .map_err(|e| format!("{}: cannot be made: {e}", dir.display()))?;
     let dir_name = dir.to_str().expect("temp dir path is valid UTF-8");
 
     let result =

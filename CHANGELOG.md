@@ -26,6 +26,11 @@ format where it was. Each entry below says whether the stored format moved.
 
 ### Fixed
 
+- Python's `NoSegmentFiles`, opening a reader, names the directory and
+  the prefix and suffix it looked for, rather than saying only "no
+  segment files".
+- The `sample` example, and the manual's Getting Started program, say an
+  error in words, `sample: ...`, rather than in its Debug form.
 - `make stage`, and so `make packages` and `make portable-packages`,
   install the committed `tcslogc.h` rather than regenerating it, which
   needed cbindgen wherever packages were built and stopped the Ubuntu

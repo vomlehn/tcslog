@@ -755,7 +755,16 @@ A log reads the same in every language. This C program reads the log
           Format, LogError, LogRead, LogWrite, SEGMENT_FILE_HEADER_LEN,
       };
 
-      fn main() -> Result<(), LogError> {
+      fn main() {
+          // An error said in words, rather than in the Debug form that
+          // returning it from main would print.
+          if let Err(e) = run() {
+              eprintln!("demo: {e}");
+              std::process::exit(1);
+          }
+      }
+
+      fn run() -> Result<(), LogError> {
           std::fs::create_dir_all("demo-log")?;
 
           // Write ten records, with segment files of 64 bytes of records each
@@ -3307,8 +3316,9 @@ Running a program
     ``os.makedirs``.
 
 ``NoSegmentFiles``: ``no segment files``, opening a reader
-    No file in the directory is named with that prefix and suffix. Check
-    them against the files' names: in ``tlm-18ef-f418-51e5-5d06.seg``,
+    No file in the directory is named with that prefix and suffix. Python
+    says which it looked for: ``no segment files in DIR named
+    PREFIX*SUFFIX``. Check them against the files' names: in ``tlm-18ef-f418-51e5-5d06.seg``,
     the prefix is ``tlm-`` and the suffix ``.seg``, each with its
     punctuation.
 
