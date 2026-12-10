@@ -444,42 +444,43 @@ ul.auto-toc {
 </ul>
 </li>
 <li><a class="reference internal" href="#what-a-caller-should-do-with-each-outcome" id="toc-entry-59">What a caller should do with each outcome</a></li>
-<li><a class="reference internal" href="#limitations" id="toc-entry-60">Limitations</a></li>
-<li><a class="reference internal" href="#theory-of-operation" id="toc-entry-61">Theory of Operation</a><ul>
-<li><a class="reference internal" href="#what-a-segment-file-carries" id="toc-entry-62">What a segment file carries</a></li>
-<li><a class="reference internal" href="#the-writer" id="toc-entry-63">The writer</a></li>
-<li><a class="reference internal" href="#the-clock-a-writer-keeps" id="toc-entry-64">The clock a writer keeps</a></li>
-<li><a class="reference internal" href="#learning-the-timer-resolution" id="toc-entry-65">Learning the timer resolution</a></li>
-<li><a class="reference internal" href="#the-cost-of-filling-every-file" id="toc-entry-66">The cost of filling every file</a></li>
-<li><a class="reference internal" href="#when-a-write-fails" id="toc-entry-67">When a write fails</a></li>
-<li><a class="reference internal" href="#the-reader" id="toc-entry-68">The reader</a></li>
-<li><a class="reference internal" href="#before-a-segment-file-may-be-used" id="toc-entry-69">Before a segment file may be used</a></li>
-<li><a class="reference internal" href="#crossing-from-one-segment-file-into-the-next" id="toc-entry-70">Crossing from one segment file into the next</a></li>
-<li><a class="reference internal" href="#losses-ahead-of-a-session" id="toc-entry-71">Losses ahead of a session</a></li>
-<li><a class="reference internal" href="#resynchronizing" id="toc-entry-72">Resynchronizing</a></li>
-<li><a class="reference internal" href="#recovering-a-record-whose-bookkeeping-was-lost" id="toc-entry-73">Recovering a record whose bookkeeping was lost</a></li>
-<li><a class="reference internal" href="#progress-is-guaranteed" id="toc-entry-74">Progress is guaranteed</a></li>
+<li><a class="reference internal" href="#every-outcome-in-each-language" id="toc-entry-60">Every outcome, in each language</a></li>
+<li><a class="reference internal" href="#limitations" id="toc-entry-61">Limitations</a></li>
+<li><a class="reference internal" href="#theory-of-operation" id="toc-entry-62">Theory of Operation</a><ul>
+<li><a class="reference internal" href="#what-a-segment-file-carries" id="toc-entry-63">What a segment file carries</a></li>
+<li><a class="reference internal" href="#the-writer" id="toc-entry-64">The writer</a></li>
+<li><a class="reference internal" href="#the-clock-a-writer-keeps" id="toc-entry-65">The clock a writer keeps</a></li>
+<li><a class="reference internal" href="#learning-the-timer-resolution" id="toc-entry-66">Learning the timer resolution</a></li>
+<li><a class="reference internal" href="#the-cost-of-filling-every-file" id="toc-entry-67">The cost of filling every file</a></li>
+<li><a class="reference internal" href="#when-a-write-fails" id="toc-entry-68">When a write fails</a></li>
+<li><a class="reference internal" href="#the-reader" id="toc-entry-69">The reader</a></li>
+<li><a class="reference internal" href="#before-a-segment-file-may-be-used" id="toc-entry-70">Before a segment file may be used</a></li>
+<li><a class="reference internal" href="#crossing-from-one-segment-file-into-the-next" id="toc-entry-71">Crossing from one segment file into the next</a></li>
+<li><a class="reference internal" href="#losses-ahead-of-a-session" id="toc-entry-72">Losses ahead of a session</a></li>
+<li><a class="reference internal" href="#resynchronizing" id="toc-entry-73">Resynchronizing</a></li>
+<li><a class="reference internal" href="#recovering-a-record-whose-bookkeeping-was-lost" id="toc-entry-74">Recovering a record whose bookkeeping was lost</a></li>
+<li><a class="reference internal" href="#progress-is-guaranteed" id="toc-entry-75">Progress is guaranteed</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#troubleshooting" id="toc-entry-75">Troubleshooting</a><ul>
-<li><a class="reference internal" href="#installing-it" id="toc-entry-76">Installing it</a></li>
-<li><a class="reference internal" href="#building-a-program" id="toc-entry-77">Building a program</a></li>
-<li><a class="reference internal" href="#running-a-program" id="toc-entry-78">Running a program</a></li>
+<li><a class="reference internal" href="#troubleshooting" id="toc-entry-76">Troubleshooting</a><ul>
+<li><a class="reference internal" href="#installing-it" id="toc-entry-77">Installing it</a></li>
+<li><a class="reference internal" href="#building-a-program" id="toc-entry-78">Building a program</a></li>
+<li><a class="reference internal" href="#running-a-program" id="toc-entry-79">Running a program</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#building-from-the-source" id="toc-entry-79">Building from the Source</a><ul>
-<li><a class="reference internal" href="#requirements" id="toc-entry-80">Requirements</a></li>
-<li><a class="reference internal" href="#building-and-testing" id="toc-entry-81">Building and testing</a></li>
-<li><a class="reference internal" href="#beyond-the-tests" id="toc-entry-82">Beyond the tests</a></li>
-<li><a class="reference internal" href="#the-c-c-binding" id="toc-entry-83">The C/C++ binding</a></li>
-<li><a class="reference internal" href="#the-python-package" id="toc-entry-84">The Python package</a></li>
-<li><a class="reference internal" href="#the-documentation" id="toc-entry-85">The documentation</a></li>
-<li><a class="reference internal" href="#installing-what-you-built" id="toc-entry-86">Installing what you built</a></li>
-<li><a class="reference internal" href="#packages" id="toc-entry-87">Packages</a></li>
-<li><a class="reference internal" href="#running-the-sample" id="toc-entry-88">Running the sample</a></li>
+<li><a class="reference internal" href="#building-from-the-source" id="toc-entry-80">Building from the Source</a><ul>
+<li><a class="reference internal" href="#requirements" id="toc-entry-81">Requirements</a></li>
+<li><a class="reference internal" href="#building-and-testing" id="toc-entry-82">Building and testing</a></li>
+<li><a class="reference internal" href="#beyond-the-tests" id="toc-entry-83">Beyond the tests</a></li>
+<li><a class="reference internal" href="#the-c-c-binding" id="toc-entry-84">The C/C++ binding</a></li>
+<li><a class="reference internal" href="#the-python-package" id="toc-entry-85">The Python package</a></li>
+<li><a class="reference internal" href="#the-documentation" id="toc-entry-86">The documentation</a></li>
+<li><a class="reference internal" href="#installing-what-you-built" id="toc-entry-87">Installing what you built</a></li>
+<li><a class="reference internal" href="#packages" id="toc-entry-88">Packages</a></li>
+<li><a class="reference internal" href="#running-the-sample" id="toc-entry-89">Running the sample</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#see-also" id="toc-entry-89">See Also</a></li>
+<li><a class="reference internal" href="#see-also" id="toc-entry-90">See Also</a></li>
 </ul>
 </div>
 <div class="section" id="introduction">
@@ -1333,6 +1334,31 @@ with each session, so a reader that did not announce the boundary
 would appear to hand back two records with the same number.</p>
 </dd>
 </dl>
+<div class="figure">
+<object data="segment-file.svg" style="width: 100%;" type="image/svg+xml">A segment file is its 53-byte header, then records, each a data
+header and its payload, up to seg_size_max bytes. A record that
+does not fit continues into the next file of the session, whose
+header's remaining field says how many bytes of it are owed. The
+header's nine fields and their sizes are shown, and each format's
+data header: none for Fixed, 4 bytes for VariableSimple, 18 for
+VariableTsRc.</object>
+<p class="caption">What a segment file holds: its header, then records, each a data
+header and a payload. A record that does not fit continues into the
+next file. <a class="reference internal" href="#record-formats">Record Formats</a> says what each format's data header holds.</p>
+</div>
+<p>How the pieces work together, in the life of a log that a vehicle sends
+home a file at a time, as <a class="reference internal" href="#getting-started">Getting Started</a> does:</p>
+<div class="figure">
+<object data="log-life.svg" style="width: 100%;" type="image/svg+xml">On the vehicle, a program writes records with LogWrite into a
+log directory, a new segment file started as each fills. As each
+fills, send moves it out of the log to the radio. The downlink
+may lose a file: here file 2. On the ground, LogRead reads the
+files received: records 1 and 2, then one segment file lost,
+then records 6 to 10.</object>
+<p class="caption">A log from the vehicle to the ground. The writer hands each file it
+fills to <tt class="docutils literal">send</tt>; on the ground, the files that arrive are a log like
+any other, and the reader says where files went missing.</p>
+</div>
 </div>
 <div class="section" id="record-formats">
 <h1><a class="toc-backref" href="#toc-entry-26">Record Formats</a></h1>
@@ -1720,10 +1746,10 @@ with data, and no out-parameter has to double as an error signal.</p>
 <p><tt class="docutils literal">TCSLOG_STATUS_OK</tt> is zero and every other code is positive, so <tt class="docutils literal">if
 (status)</tt> reads as &quot;something happened&quot;. The first five are not
 failures at all -- they are what the library reports about the telemetry
-itself, and a caller carries on after each. The full list, and which
-<tt class="docutils literal">LogError</tt> each failure corresponds to, is in
-<tt class="docutils literal">docs/design.rst</tt>; <tt class="docutils literal">tcslog_status_str</tt> gives a short
-description of any of them at runtime.</p>
+itself, and a caller carries on after each. The full list, with the
+<tt class="docutils literal">LogError</tt> and Python exception each corresponds to and what to do
+about it, is <a class="reference internal" href="#every-outcome-in-each-language">Every outcome, in each language</a>; <tt class="docutils literal">tcslog_status_str</tt>
+gives a short description of any of them at runtime.</p>
 <p>The numbers are ABI. Once a program has been compiled against the
 header they are fixed, so a code's value never changes and a new one is
 only ever added after the last.</p>
@@ -2982,8 +3008,180 @@ reading or to do anything to the reader first. A caller can write one loop
 that reads until the log is finished and treats everything else as an
 annotation on the records it got.</p>
 </div>
+<div class="section" id="every-outcome-in-each-language">
+<h1><a class="toc-backref" href="#toc-entry-60">Every outcome, in each language</a></h1>
+<p>Each outcome and failure has one name in each language, and one C
+status code, which is also each Python exception's <tt class="docutils literal">status</tt>. Codes 16
+to 20 come from the C interface's checks and have no <tt class="docutils literal">LogError</tt>; C
+names are <tt class="docutils literal">TCSLOG_STATUS_</tt> and the name given. Codes 0 to 4 are not
+failures: <a class="reference internal" href="#what-a-caller-should-do-with-each-outcome">What a caller should do with each outcome</a> explains them.</p>
+<table border="1" class="docutils">
+<caption>Every outcome and failure, in Rust, C and Python</caption>
+<colgroup>
+<col width="5%" />
+<col width="22%" />
+<col width="20%" />
+<col width="20%" />
+<col width="33%" />
+</colgroup>
+<thead valign="bottom">
+<tr><th class="head">Code</th>
+<th class="head">C (<tt class="docutils literal">TCSLOG_STATUS_</tt>...)</th>
+<th class="head">Rust <tt class="docutils literal">LogError</tt></th>
+<th class="head">Python</th>
+<th class="head">What to do</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr><td>0</td>
+<td><tt class="docutils literal">OK</tt></td>
+<td>--</td>
+<td>--</td>
+<td>Carry on: the call did what was asked.</td>
+</tr>
+<tr><td>1</td>
+<td><tt class="docutils literal">EOF</tt></td>
+<td><tt class="docutils literal">Eof</tt></td>
+<td><tt class="docutils literal">Eof</tt></td>
+<td>Stop reading: the log is finished.</td>
+</tr>
+<tr><td>2</td>
+<td><tt class="docutils literal">SESSION_END</tt></td>
+<td><tt class="docutils literal">SessionEnd</tt></td>
+<td><tt class="docutils literal">SessionEnd</tt></td>
+<td>Tell anything counting records that numbering restarts; read again.</td>
+</tr>
+<tr><td>3</td>
+<td><tt class="docutils literal">READ_TRUNCATED</tt></td>
+<td><tt class="docutils literal">ReadTruncated</tt></td>
+<td><tt class="docutils literal">ReadTruncated</tt></td>
+<td>Telemetry was lost. Use the <tt class="docutils literal">n</tt> bytes, marked as part of a record;
+read again.</td>
+</tr>
+<tr><td>4</td>
+<td><tt class="docutils literal">READ_OVERFLOW</tt></td>
+<td><tt class="docutils literal">ReadOverflow</tt></td>
+<td><tt class="docutils literal">ReadOverflow</tt></td>
+<td>Use the <tt class="docutils literal">n</tt> bytes as the record's front; give later reads a larger
+buffer; read again.</td>
+</tr>
+<tr><td>5</td>
+<td><tt class="docutils literal">CLOCK_ERROR</tt></td>
+<td><tt class="docutils literal">ClockError</tt></td>
+<td><tt class="docutils literal">ClockError</tt></td>
+<td>Set the real-time clock, then create the writer again.</td>
+</tr>
+<tr><td>6</td>
+<td><tt class="docutils literal">FIXED_LEN_MISMATCH</tt></td>
+<td><tt class="docutils literal">FixedLenMismatch</tt></td>
+<td><tt class="docutils literal">FixedLenMismatch</tt></td>
+<td>Write exactly <tt class="docutils literal">n</tt> bytes to a <tt class="docutils literal">Fixed(n)</tt> log; <tt class="docutils literal">n</tt> is at least 1.</td>
+</tr>
+<tr><td>7</td>
+<td><tt class="docutils literal">INVALID_HEADER</tt></td>
+<td><tt class="docutils literal">InvalidHeader</tt></td>
+<td><tt class="docutils literal">InvalidHeader</tt></td>
+<td>The bytes offered are not a segment file header; check where they came
+from.</td>
+</tr>
+<tr><td>8</td>
+<td><tt class="docutils literal">INVALID_PATHNAME</tt></td>
+<td><tt class="docutils literal">InvalidPathname</tt></td>
+<td><tt class="docutils literal">InvalidPathname</tt></td>
+<td>Check that the directory exists and is a directory, and the prefix and
+suffix.</td>
+</tr>
+<tr><td>9</td>
+<td><tt class="docutils literal">IO_ERROR</tt></td>
+<td><tt class="docutils literal">IoError</tt></td>
+<td><tt class="docutils literal">IoError</tt></td>
+<td>Reading: read again, and the reader moves on. Writing: check the
+storage.</td>
+</tr>
+<tr><td>10</td>
+<td><tt class="docutils literal">NO_SEGMENT_FILES</tt></td>
+<td><tt class="docutils literal">NoSegmentFiles</tt></td>
+<td><tt class="docutils literal">NoSegmentFiles</tt></td>
+<td>Check the directory, prefix and suffix name the log you meant.</td>
+</tr>
+<tr><td>11</td>
+<td><tt class="docutils literal">PATH_DELIMITER_NOT_ALLOWED</tt></td>
+<td><tt class="docutils literal">PathDelimiterNotAllowed</tt></td>
+<td><tt class="docutils literal">PathDelimiterNotAllowed</tt></td>
+<td>Take the <tt class="docutils literal">/</tt> out of the prefix or suffix.</td>
+</tr>
+<tr><td>12</td>
+<td><tt class="docutils literal">PAYLOAD_TOO_LARGE</tt></td>
+<td><tt class="docutils literal">PayloadTooLarge</tt></td>
+<td><tt class="docutils literal">PayloadTooLarge</tt></td>
+<td>Split the payload into smaller records.</td>
+</tr>
+<tr><td>13</td>
+<td><tt class="docutils literal">SEG_SIZE_TOO_SMALL</tt></td>
+<td><tt class="docutils literal">SegSizeTooSmall</tt></td>
+<td><tt class="docutils literal">SegSizeTooSmall</tt></td>
+<td>Raise <tt class="docutils literal">seg_size_max</tt>; see <a class="reference internal" href="#limitations">Limitations</a>.</td>
+</tr>
+<tr><td>14</td>
+<td><tt class="docutils literal">TIMER_RESOLUTION_ZERO</tt></td>
+<td><tt class="docutils literal">TimerResolutionZero</tt></td>
+<td><tt class="docutils literal">TimerResolutionZero</tt></td>
+<td>Give <tt class="docutils literal">TIMER_RESOLUTION</tt> a value when building; see <a class="reference internal" href="#the-timer-resolution">The timer
+resolution</a>.</td>
+</tr>
+<tr><td>15</td>
+<td><tt class="docutils literal">VERSION_MISMATCH</tt></td>
+<td><tt class="docutils literal">VersionMismatch</tt></td>
+<td><tt class="docutils literal">VersionMismatch</tt></td>
+<td>Read the file with a tcslog new enough for its format.</td>
+</tr>
+<tr><td>16</td>
+<td><tt class="docutils literal">NULL_ARGUMENT</tt></td>
+<td>--</td>
+<td><tt class="docutils literal">NullArgument</tt></td>
+<td>Pass a valid pointer where one is required.</td>
+</tr>
+<tr><td>17</td>
+<td><tt class="docutils literal">NOT_UTF8</tt></td>
+<td>--</td>
+<td><tt class="docutils literal">NotUtf8</tt></td>
+<td>Pass names and text as UTF-8.</td>
+</tr>
+<tr><td>18</td>
+<td><tt class="docutils literal">PANIC</tt></td>
+<td>--</td>
+<td><tt class="docutils literal">Panic</tt></td>
+<td>A bug in tcslog: report it, with what led to it.</td>
+</tr>
+<tr><td>19</td>
+<td><tt class="docutils literal">INVALID_FORMAT</tt></td>
+<td>--</td>
+<td><tt class="docutils literal">InvalidFormat</tt></td>
+<td>Give a <tt class="docutils literal">format_tag</tt> of 0, 1 or 2.</td>
+</tr>
+<tr><td>20</td>
+<td><tt class="docutils literal">BUFFER_TOO_SMALL</tt></td>
+<td>--</td>
+<td><tt class="docutils literal">BufferTooSmall</tt></td>
+<td>Give a larger text buffer.</td>
+</tr>
+<tr><td>21</td>
+<td><tt class="docutils literal">NAME_TOO_LONG</tt></td>
+<td><tt class="docutils literal">NameTooLong</tt></td>
+<td><tt class="docutils literal">NameTooLong</tt></td>
+<td>Shorten the prefix or suffix to 16 characters or fewer.</td>
+</tr>
+<tr><td>22</td>
+<td><tt class="docutils literal">TIMESTAMP_OVERFLOW</tt></td>
+<td><tt class="docutils literal">TimestampOverflow</tt></td>
+<td><tt class="docutils literal">TimestampOverflow</tt></td>
+<td>The clock reads past 2554; check it.</td>
+</tr>
+</tbody>
+</table>
+</div>
 <div class="section" id="limitations">
-<h1><a class="toc-backref" href="#toc-entry-60">Limitations</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-61">Limitations</a></h1>
 <dl class="docutils">
 <dt>Format version</dt>
 <dd>This release writes segment files in version 1.1.0 of the stored
@@ -3106,9 +3304,9 @@ already exist, as Tcslog names new files that way.</dd>
 </dl>
 </div>
 <div class="section" id="theory-of-operation">
-<h1><a class="toc-backref" href="#toc-entry-61">Theory of Operation</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-62">Theory of Operation</a></h1>
 <div class="section" id="what-a-segment-file-carries">
-<h2><a class="toc-backref" href="#toc-entry-62">What a segment file carries</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-63">What a segment file carries</a></h2>
 <p>Everything in this section rests on three things each segment file
 records about itself, beyond the telemetry:</p>
 <dl class="docutils">
@@ -3131,7 +3329,7 @@ the unusable front of one.</dd>
 </dl>
 </div>
 <div class="section" id="the-writer">
-<h2><a class="toc-backref" href="#toc-entry-63">The writer</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-64">The writer</a></h2>
 <p><tt class="docutils literal"><span class="pre">LogWrite::new</span></tt> hands over whatever segment files it finds, so the
 library stops accounting for their storage, and then starts a session by
 creating that session's first segment file. Each new file is named for
@@ -3162,7 +3360,7 @@ owed. A record spanning several files therefore rolls several times, and
 stranded in a file nobody was told about.</p>
 </div>
 <div class="section" id="the-clock-a-writer-keeps">
-<h2><a class="toc-backref" href="#toc-entry-64">The clock a writer keeps</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-65">The clock a writer keeps</a></h2>
 <p>A segment file's identifier is the time it was created, in nanoseconds
 since the UNIX epoch, and a reader relies on those identifiers sorting
 into the order the files were written: it collects the files by name,
@@ -3231,7 +3429,7 @@ however long it lasted; the standard library exposes no clock that counts
 suspended time.</p>
 </div>
 <div class="section" id="learning-the-timer-resolution">
-<h2><a class="toc-backref" href="#toc-entry-65">Learning the timer resolution</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-66">Learning the timer resolution</a></h2>
 <p>The retry above rests on the supplied <tt class="docutils literal">TIMER_RESOLUTION</tt> really being as
 coarse as the clock. That figure is awkward to establish: it is a property
 of the machine, the standard library does not report it, and the sleep it
@@ -3267,7 +3465,7 @@ discover that it cannot widen its way out -- and why an unset
 than corrected here.</p>
 </div>
 <div class="section" id="the-cost-of-filling-every-file">
-<h2><a class="toc-backref" href="#toc-entry-66">The cost of filling every file</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-67">The cost of filling every file</a></h2>
 <p>Letting a record begin wherever there is room means a record's
 bookkeeping can straddle a boundary, with its payload length split across
 two files. This is a deliberate trade, and it has a price worth stating
@@ -3285,7 +3483,7 @@ unambiguous evidence of damage rather than something the writer does in
 the ordinary course of events.</p>
 </div>
 <div class="section" id="when-a-write-fails">
-<h2><a class="toc-backref" href="#toc-entry-67">When a write fails</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-68">When a write fails</a></h2>
 <p>If writing to a segment file fails, the file is given up rather than
 retried: its contents can no longer be trusted. It is closed and handed
 to <tt class="docutils literal">send</tt>, a fresh file is opened so the next write has somewhere to
@@ -3298,7 +3496,7 @@ log. The error says that record did not make it; the next call carries
 on.</p>
 </div>
 <div class="section" id="the-reader">
-<h2><a class="toc-backref" href="#toc-entry-68">The reader</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-69">The reader</a></h2>
 <p><tt class="docutils literal"><span class="pre">LogRead::new</span></tt> lists the directory, keeps the files whose names match
 the prefix and suffix, and sorts them by the identifiers in those names.
 Since an identifier is the time the file was created, that sorts them
@@ -3322,7 +3520,7 @@ that the next read starts at the following record.</li>
 </ol>
 </div>
 <div class="section" id="before-a-segment-file-may-be-used">
-<h2><a class="toc-backref" href="#toc-entry-69">Before a segment file may be used</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-70">Before a segment file may be used</a></h2>
 <p>A file must satisfy all of the following, or it is passed over:</p>
 <ul class="simple">
 <li>it opens, and its length can be obtained;</li>
@@ -3343,7 +3541,7 @@ file and a missing one are therefore reported alike, which is the
 behaviour a caller can actually rely on.</p>
 </div>
 <div class="section" id="crossing-from-one-segment-file-into-the-next">
-<h2><a class="toc-backref" href="#toc-entry-70">Crossing from one segment file into the next</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-71">Crossing from one segment file into the next</a></h2>
 <p>A record may span files, so mid-record the reader crosses into the next
 one. Before consuming a single byte of it, three things must hold.</p>
 <p><strong>The new file must owe exactly what is outstanding.</strong> If the reader has
@@ -3399,7 +3597,7 @@ the resynchronize flag, and reports <tt class="docutils literal">ReadTruncated</
 files missing and the number of payload bytes that did reach the caller.</p>
 </div>
 <div class="section" id="losses-ahead-of-a-session">
-<h2><a class="toc-backref" href="#toc-entry-71">Losses ahead of a session</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-72">Losses ahead of a session</a></h2>
 <p>Both checks above happen at a crossing, so neither can see files lost
 <em>before</em> the first surviving file of a session: nothing crosses into it,
 and what it says it is owed describes a record whose opening files are
@@ -3412,7 +3610,7 @@ did survive are still returned by later reads.</p>
 lost would begin part way through it and report nothing at all.</p>
 </div>
 <div class="section" id="resynchronizing">
-<h2><a class="toc-backref" href="#toc-entry-72">Resynchronizing</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-73">Resynchronizing</a></h2>
 <p>With the flag set, the next read finds the start of the next whole
 record. It opens segment files in turn until one offers a record
 boundary:</p>
@@ -3433,7 +3631,7 @@ still to come, but not where the record started, and without its
 bookkeeping a whole payload cannot be told from the tail of one.</p>
 </div>
 <div class="section" id="recovering-a-record-whose-bookkeeping-was-lost">
-<h2><a class="toc-backref" href="#toc-entry-73">Recovering a record whose bookkeeping was lost</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-74">Recovering a record whose bookkeeping was lost</a></h2>
 <p>There is one case where arithmetic settles it, and the reader tries it
 before giving up. Suppose exactly one segment file is missing, the file
 after it continues a record, and that record's length was known before
@@ -3466,7 +3664,7 @@ cannot be reconstructed, and <tt class="docutils literal">Fixed</tt> has no per-
 a gap to swallow.</p>
 </div>
 <div class="section" id="progress-is-guaranteed">
-<h2><a class="toc-backref" href="#toc-entry-74">Progress is guaranteed</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-75">Progress is guaranteed</a></h2>
 <p>Wherever the reader arms the resynchronize flag, the next read makes
 progress. Finding the next record start either opens a file successfully,
 clearing the flag and yielding the next record, or runs out of files and
@@ -3478,12 +3676,12 @@ the reader, and simply read again.</p>
 </div>
 </div>
 <div class="section" id="troubleshooting">
-<h1><a class="toc-backref" href="#toc-entry-75">Troubleshooting</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-76">Troubleshooting</a></h1>
 <p>Each entry starts with what you see, and says what it means and what to
 do. <a class="reference internal" href="#what-a-caller-should-do-with-each-outcome">What a caller should do with each outcome</a> covers the errors a
 program meets while it runs, and <a class="reference internal" href="#results-and-errors">Results and errors</a> lists them all.</p>
 <div class="section" id="installing-it">
-<h2><a class="toc-backref" href="#toc-entry-76">Installing it</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-77">Installing it</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal">Unable to locate package <span class="pre">tcslog_0.7.0-1_amd64.deb</span></tt></dt>
 <dd><tt class="docutils literal">apt</tt> was given the file's name without a path. Give the path:
@@ -3505,7 +3703,7 @@ or set <tt class="docutils literal"><span class="pre">PYTHONPATH=/opt/tcs/lib/py
 </dl>
 </div>
 <div class="section" id="building-a-program">
-<h2><a class="toc-backref" href="#toc-entry-77">Building a program</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-78">Building a program</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal">fatal error: tcslogc.h: No such file or directory</tt></dt>
 <dd>The compiler wasn't given the header's directory. Build with
@@ -3518,7 +3716,7 @@ installed without it, set <tt class="docutils literal"><span class="pre">LD_LIBR
 </dl>
 </div>
 <div class="section" id="running-a-program">
-<h2><a class="toc-backref" href="#toc-entry-78">Running a program</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-79">Running a program</a></h2>
 <dl class="docutils">
 <dt><tt class="docutils literal">Error: TimerResolutionZero</tt>, from a Rust program</dt>
 <dd>The tcslog crate was built without a timer resolution, so it won't
@@ -3549,12 +3747,12 @@ size</a> says how to choose.</dd>
 </div>
 </div>
 <div class="section" id="building-from-the-source">
-<h1><a class="toc-backref" href="#toc-entry-79">Building from the Source</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-80">Building from the Source</a></h1>
 <p>Build tcslog yourself to work on it, or where no package serves. A Rust
 program needs none of this: it takes the crate from crates.io, as <a class="reference internal" href="#with-cargo-for-rust">With
 cargo, for Rust</a> says.</p>
 <div class="section" id="requirements">
-<h2><a class="toc-backref" href="#toc-entry-80">Requirements</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-81">Requirements</a></h2>
 <p>A Rust toolchain of version 1.75 or later. Tcslog depends on nothing
 outside the standard library except a small error-handling helper, so
 using the crate needs nothing else installed. Building this repository
@@ -3569,7 +3767,7 @@ tcs-helpers' <tt class="docutils literal">tomllib</tt>), and the checkouts below
 of TCSpecial's, and is used with it or on its own.</p>
 </div>
 <div class="section" id="building-and-testing">
-<h2><a class="toc-backref" href="#toc-entry-81">Building and testing</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-82">Building and testing</a></h2>
 <ol class="arabic">
 <li><p class="first">Install the tools, and clone the two checkouts the tests and the
 packaging use beside this one:</p>
@@ -3623,7 +3821,7 @@ make clean         # remove what was built
 </pre>
 </div>
 <div class="section" id="beyond-the-tests">
-<h2><a class="toc-backref" href="#toc-entry-82">Beyond the tests</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-83">Beyond the tests</a></h2>
 <p><tt class="docutils literal">make test</tt> answers whether a scenario still produces what it produced
 before, which is not the same as whether what it produces is right.
 <tt class="docutils literal"><span class="pre">bin/verify-helper</span></tt> is for the second question: name any of the
@@ -3642,7 +3840,7 @@ was not written. It needs a nightly toolchain and <tt class="docutils literal">c
 and CI runs it on every push.</p>
 </div>
 <div class="section" id="the-c-c-binding">
-<h2><a class="toc-backref" href="#toc-entry-83">The C/C++ binding</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-84">The C/C++ binding</a></h2>
 <p><tt class="docutils literal">tcslogc/include/tcslogc.h</tt> is generated from <tt class="docutils literal">tcslogc/src/lib.rs</tt>
 by <tt class="docutils literal">cbindgen</tt> and is not written by hand: <tt class="docutils literal">make header</tt> regenerates
 it and <tt class="docutils literal">make check</tt> fails if it is out of date, the same arrangement
@@ -3674,7 +3872,7 @@ is not part of <tt class="docutils literal">make test</tt>, needing a compiler t
 sanitizers.</p>
 </div>
 <div class="section" id="the-python-package">
-<h2><a class="toc-backref" href="#toc-entry-84">The Python package</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-85">The Python package</a></h2>
 <p><tt class="docutils literal"><span class="pre">./bin/run-python-example</span></tt> runs <tt class="docutils literal"><span class="pre">tcslog-py/examples/downlink.py</span></tt>,
 the Python counterpart of <tt class="docutils literal">downlink.c</tt>. <tt class="docutils literal">make <span class="pre">python-test</span></tt> runs the
 package's tests, which drive it through the scenarios <tt class="docutils literal">smoke.c</tt> drives
@@ -3692,7 +3890,7 @@ make check RUFF=~/.venvs/tcslog-lint/bin/ruff MYPY=~/.venvs/tcslog-lint/bin/mypy
 </pre>
 </div>
 <div class="section" id="the-documentation">
-<h2><a class="toc-backref" href="#toc-entry-85">The documentation</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-86">The documentation</a></h2>
 <p><tt class="docutils literal">tcslog/README.md</tt> is not written by hand. It is generated from the
 library's own documentation in <tt class="docutils literal">tcslog/src/lib.rs</tt>, so the two cannot
 drift: <tt class="docutils literal">make readme</tt> regenerates it and <tt class="docutils literal">make check</tt> fails if it is
@@ -3711,7 +3909,7 @@ hand, and a change in behaviour belongs in both.
 and nothing else. <tt class="docutils literal">make <span class="pre">-C</span> docs</tt> renders them to HTML.</p>
 </div>
 <div class="section" id="installing-what-you-built">
-<h2><a class="toc-backref" href="#toc-entry-86">Installing what you built</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-87">Installing what you built</a></h2>
 <p>Installing and packaging use tcs-helpers
 (<a class="reference external" href="https://github.com/vomlehn/tcs-helpers">https://github.com/vomlehn/tcs-helpers</a>), the packaging scripts and make
 rules the TCS projects share, from a checkout of it beside this one: clone
@@ -3765,7 +3963,7 @@ and <tt class="docutils literal">STRIP=0</tt> keeps it from doing so. The hooks 
 C and C++</a> and <a class="reference internal" href="#for-python">For Python</a> say.</p>
 </div>
 <div class="section" id="packages">
-<h2><a class="toc-backref" href="#toc-entry-87">Packages</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-88">Packages</a></h2>
 <p><tt class="docutils literal">make deb</tt> and <tt class="docutils literal">make rpm</tt> build the two packages in
 <tt class="docutils literal">build/packages</tt>, <tt class="docutils literal"><span class="pre">tcslog_&lt;version&gt;-1_&lt;arch&gt;.deb</span></tt> and
 <tt class="docutils literal"><span class="pre">tcslog-&lt;version&gt;-1.&lt;arch&gt;.rpm</span></tt> and the same for <tt class="docutils literal"><span class="pre">tcslog-gen</span></tt>, and
@@ -3813,7 +4011,7 @@ Ubuntu 22.04, so that they install on systems as old as that, and <tt class="doc
 are tcs-helpers', whose README says what they need.</p>
 </div>
 <div class="section" id="running-the-sample">
-<h2><a class="toc-backref" href="#toc-entry-88">Running the sample</a></h2>
+<h2><a class="toc-backref" href="#toc-entry-89">Running the sample</a></h2>
 <p>The <tt class="docutils literal">sample</tt> example writes a small demonstration log, so that it and
 <tt class="docutils literal"><span class="pre">tcslog-dump</span></tt> form a runnable pair for someone meeting the crate for
 the first time. It is an example of the library crate, so it needs no
@@ -3837,7 +4035,7 @@ the callbacks it supplies, and what it does with the session ID.</p>
 </div>
 </div>
 <div class="section" id="see-also">
-<h1><a class="toc-backref" href="#toc-entry-89">See Also</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-90">See Also</a></h1>
 <dl class="docutils">
 <dt><a class="reference external" href="https://vomlehn.github.io/tcslog/docs/design.html">Tcslog design</a></dt>
 <dd>The Tcslog specification: the on-disk format, the public interfaces,

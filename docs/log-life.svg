@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" role="img" aria-labelledby="title desc">
+  <title id="title">A log from the vehicle to the ground</title>
+  <desc id="desc">On the vehicle, a program writes records with LogWrite
+    into a log directory, which holds segment files 1 to 5, a new one
+    started each time one fills. As each file fills, and the last as the
+    log is closed, the writer calls the callbacks' send with its path, and
+    send moves it out of the log, to the radio. The downlink carries the
+    files to the ground, and may lose some: here file 2 never arrives. On
+    the ground, the files received, 1, 3, 4 and 5, are a log like any
+    other, and LogRead reads it: records 1 and 2, then "1 segment file
+    lost", then records 6 to 10, the first whole record after the gap.
+    Records 3 to 5 had bytes in the lost file.</desc>
+  <defs>
+    <style>
+      text { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; fill: #111827; }
+      .side { font-size: 13px; font-weight: bold; fill: #475569; letter-spacing: 0.06em; }
+      .box { font-size: 14px; }
+      .small { font-size: 12px; fill: #1f2937; }
+      .mono { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 12px; }
+      .node { fill: #f3f4f6; stroke: #374151; stroke-width: 2; }
+      .file { fill: #cfe3f3; stroke: #0072B2; stroke-width: 1.5; }
+      .lost { fill: #ffffff; stroke: #D55E00; stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .flow { stroke: #0072B2; stroke-width: 2.5; fill: none; }
+      .downlink { stroke: #D55E00; stroke-width: 2.5; fill: none; stroke-dasharray: 9 6; }
+    </style>
+    <marker id="flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0072B2"/>
+    </marker>
+    <marker id="down-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#D55E00"/>
+    </marker>
+  </defs>
+  <rect width="860" height="330" fill="#ffffff"/>
+
+  <!-- The vehicle. -->
+  <text class="side" x="40" y="30">ON THE VEHICLE</text>
+  <rect class="node" x="40" y="48" width="150" height="76" rx="8"/>
+  <text class="box" x="115" y="80" text-anchor="middle">your program</text>
+  <text class="mono" x="115" y="100" text-anchor="middle">LogWrite</text>
+
+  <path class="flow" d="M190,86 L246,86" marker-end="url(#flow-head)"/>
+  <text class="small" x="218" y="76" text-anchor="middle">records</text>
+
+  <rect class="node" x="250" y="40" width="250" height="92" rx="8"/>
+  <text class="box" x="375" y="62" text-anchor="middle">the log directory</text>
+  <g class="small">
+    <rect class="file" x="268" y="74" width="34" height="28"/>
+    <text x="285" y="93" text-anchor="middle">1</text>
+    <rect class="file" x="314" y="74" width="34" height="28"/>
+    <text x="331" y="93" text-anchor="middle">2</text>
+    <rect class="file" x="360" y="74" width="34" height="28"/>
+    <text x="377" y="93" text-anchor="middle">3</text>
+    <rect class="file" x="406" y="74" width="34" height="28"/>
+    <text x="423" y="93" text-anchor="middle">4</text>
+    <rect class="file" x="452" y="74" width="34" height="28"/>
+    <text x="469" y="93" text-anchor="middle">5</text>
+    <text x="375" y="122" text-anchor="middle">a new segment file as each fills</text>
+  </g>
+
+  <path class="flow" d="M500,86 L596,86" marker-end="url(#flow-head)"/>
+  <text class="mono" x="548" y="70" text-anchor="middle">send(path)</text>
+  <text class="small" x="548" y="106" text-anchor="middle">as each fills</text>
+
+  <rect class="node" x="600" y="48" width="220" height="76" rx="8"/>
+  <text class="box" x="710" y="80" text-anchor="middle">send moves it out</text>
+  <text class="small" x="710" y="100" text-anchor="middle">of the log, to the radio</text>
+
+  <!-- The downlink. -->
+  <path class="downlink" d="M710,124 L710,196" marker-end="url(#down-head)"/>
+  <text class="small" x="722" y="156">the downlink:</text>
+  <text class="small" x="722" y="172">a file may be lost</text>
+
+  <!-- The ground. -->
+  <text class="side" x="40" y="186">ON THE GROUND</text>
+  <rect class="node" x="560" y="200" width="260" height="100" rx="8"/>
+  <text class="box" x="690" y="222" text-anchor="middle">the files received</text>
+  <g class="small">
+    <rect class="file" x="578" y="234" width="34" height="28"/>
+    <text x="595" y="253" text-anchor="middle">1</text>
+    <rect class="lost" x="624" y="234" width="34" height="28"/>
+    <text x="641" y="253" text-anchor="middle">2</text>
+    <text x="641" y="280" text-anchor="middle">lost</text>
+    <rect class="file" x="670" y="234" width="34" height="28"/>
+    <text x="687" y="253" text-anchor="middle">3</text>
+    <rect class="file" x="716" y="234" width="34" height="28"/>
+    <text x="733" y="253" text-anchor="middle">4</text>
+    <rect class="file" x="762" y="234" width="34" height="28"/>
+    <text x="779" y="253" text-anchor="middle">5</text>
+  </g>
+
+  <path class="flow" d="M560,250 L486,250" marker-end="url(#flow-head)"/>
+
+  <rect class="node" x="330" y="212" width="152" height="76" rx="8"/>
+  <text class="box" x="406" y="244" text-anchor="middle">your reader</text>
+  <text class="mono" x="406" y="264" text-anchor="middle">LogRead</text>
+
+  <path class="flow" d="M330,250 L256,250" marker-end="url(#flow-head)"/>
+
+  <rect class="node" x="40" y="200" width="212" height="100" rx="8"/>
+  <text class="box" x="146" y="222" text-anchor="middle">what it reads</text>
+  <text class="small" x="56" y="246">records 1 and 2</text>
+  <text class="small" x="56" y="266">1 segment file lost</text>
+  <text class="small" x="56" y="286">records 6 to 10</text>
+
+  <!-- Key. -->
+  <path class="flow" d="M40,318 L80,318"/>
+  <text class="small" x="88" y="322">solid: what tcslog does</text>
+  <path class="downlink" d="M300,318 L340,318"/>
+  <text class="small" x="348" y="322">dashed: the link, which may lose a file</text>
+</svg>

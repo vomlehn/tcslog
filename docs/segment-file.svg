@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="500" viewBox="0 0 860 500" role="img" aria-labelledby="title desc">
+  <title id="title">What a segment file holds</title>
+  <desc id="desc">A segment file is its 53-byte header followed by records,
+    each a data header and then its payload, up to seg_size_max bytes in
+    all. The last record of a file may not fit: it continues into the next
+    segment file of the session, whose header's remaining field says how
+    many bytes of it are still owed, and the rest of that record opens the
+    file's data. The header's fields, in order: type, 8 bytes; version, 4;
+    segment ID, 8; session ID, 8; max size, 4; remaining, 8; format tag, 1;
+    format argument, 4; sequence, 8. Each format's data header: Fixed has
+    none, 0 bytes; VariableSimple has n, the payload's length, 4 bytes;
+    VariableTsRc has n, 4 bytes, then the timestamp, 8 bytes, then the
+    record count, 6 bytes, 18 bytes in all. Boxes are not drawn to
+    scale.</desc>
+  <defs>
+    <style>
+      text { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; fill: #111827; }
+      .side { font-size: 13px; font-weight: bold; fill: #475569; letter-spacing: 0.06em; }
+      .box { font-size: 13px; }
+      .small { font-size: 12px; fill: #1f2937; }
+      .mono { font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: 12px; }
+      .header { fill: #cfe3f3; stroke: #0072B2; stroke-width: 2; }
+      .dh { fill: #fbe0cc; stroke: #D55E00; stroke-width: 2; stroke-dasharray: 6 4; }
+      .payload { fill: #ffffff; stroke: #374151; stroke-width: 1.5; }
+      .none { fill: #ffffff; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 3 3; }
+      .link { stroke: #374151; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+  <rect width="860" height="500" fill="#ffffff"/>
+
+  <!-- One segment file. -->
+  <text class="side" x="40" y="32">A SEGMENT FILE</text>
+  <rect class="header" x="40" y="44" width="120" height="50"/>
+  <text class="box" x="100" y="65" text-anchor="middle">header</text>
+  <text class="small" x="100" y="83" text-anchor="middle">53 bytes</text>
+  <rect class="dh" x="160" y="44" width="56" height="50"/>
+  <text class="small" x="188" y="65" text-anchor="middle">data</text>
+  <text class="small" x="188" y="81" text-anchor="middle">header</text>
+  <rect class="payload" x="216" y="44" width="140" height="50"/>
+  <text class="box" x="286" y="74" text-anchor="middle">record 1</text>
+  <rect class="dh" x="356" y="44" width="56" height="50"/>
+  <text class="small" x="384" y="65" text-anchor="middle">data</text>
+  <text class="small" x="384" y="81" text-anchor="middle">header</text>
+  <rect class="payload" x="412" y="44" width="110" height="50"/>
+  <text class="box" x="467" y="74" text-anchor="middle">record 2</text>
+  <rect class="dh" x="522" y="44" width="56" height="50"/>
+  <text class="small" x="550" y="65" text-anchor="middle">data</text>
+  <text class="small" x="550" y="81" text-anchor="middle">header</text>
+  <rect class="payload" x="578" y="44" width="242" height="50"/>
+  <text class="box" x="699" y="66" text-anchor="middle">record 3, its first part:</text>
+  <text class="small" x="699" y="83" text-anchor="middle">the file is full</text>
+  <!-- Its size. -->
+  <path class="link" d="M40,104 L40,112 L820,112 L820,104"/>
+  <text class="small" x="430" y="128" text-anchor="middle">at most seg_size_max bytes in all</text>
+
+  <!-- The next segment file. -->
+  <text class="side" x="40" y="168">THE NEXT SEGMENT FILE OF THE SESSION</text>
+  <rect class="header" x="40" y="180" width="120" height="50"/>
+  <text class="box" x="100" y="201" text-anchor="middle">header</text>
+  <text class="small" x="100" y="219" text-anchor="middle">remaining = k</text>
+  <rect class="payload" x="160" y="180" width="170" height="50"/>
+  <text class="box" x="245" y="201" text-anchor="middle">record 3, the rest:</text>
+  <text class="small" x="245" y="219" text-anchor="middle">the k bytes still owed</text>
+  <rect class="dh" x="330" y="180" width="56" height="50"/>
+  <text class="small" x="358" y="201" text-anchor="middle">data</text>
+  <text class="small" x="358" y="217" text-anchor="middle">header</text>
+  <rect class="payload" x="386" y="180" width="140" height="50"/>
+  <text class="box" x="456" y="210" text-anchor="middle">record 4</text>
+  <text class="box" x="560" y="210">...</text>
+  <!-- The header's fields. -->
+  <text class="side" x="40" y="272">THE HEADER'S FIELDS, IN ORDER, AND THEIR BYTES</text>
+  <g class="small">
+    <rect class="header" x="40" y="284" width="86" height="56"/>
+    <text x="83" y="306" text-anchor="middle">type</text>
+    <text x="83" y="326" text-anchor="middle">8</text>
+    <rect class="header" x="126" y="284" width="86" height="56"/>
+    <text x="169" y="306" text-anchor="middle">version</text>
+    <text x="169" y="326" text-anchor="middle">4</text>
+    <rect class="header" x="212" y="284" width="86" height="56"/>
+    <text x="255" y="306" text-anchor="middle">segment ID</text>
+    <text x="255" y="326" text-anchor="middle">8</text>
+    <rect class="header" x="298" y="284" width="86" height="56"/>
+    <text x="341" y="306" text-anchor="middle">session ID</text>
+    <text x="341" y="326" text-anchor="middle">8</text>
+    <rect class="header" x="384" y="284" width="86" height="56"/>
+    <text x="427" y="306" text-anchor="middle">max size</text>
+    <text x="427" y="326" text-anchor="middle">4</text>
+    <rect class="header" x="470" y="284" width="86" height="56"/>
+    <text x="513" y="306" text-anchor="middle">remaining</text>
+    <text x="513" y="326" text-anchor="middle">8</text>
+    <rect class="header" x="556" y="284" width="86" height="56"/>
+    <text x="599" y="306" text-anchor="middle">format tag</text>
+    <text x="599" y="326" text-anchor="middle">1</text>
+    <rect class="header" x="642" y="284" width="92" height="56"/>
+    <text x="688" y="302" text-anchor="middle">format</text>
+    <text x="688" y="316" text-anchor="middle">argument</text>
+    <text x="688" y="333" text-anchor="middle">4</text>
+    <rect class="header" x="734" y="284" width="86" height="56"/>
+    <text x="777" y="306" text-anchor="middle">sequence</text>
+    <text x="777" y="326" text-anchor="middle">8</text>
+  </g>
+
+  <!-- Each format's data header. -->
+  <text class="side" x="40" y="382">EACH FORMAT'S DATA HEADER, AND ITS BYTES</text>
+  <text class="mono" x="40" y="418">Fixed(n)</text>
+  <rect class="none" x="190" y="398" width="150" height="30"/>
+  <text class="small" x="265" y="418" text-anchor="middle">none: 0</text>
+  <text class="mono" x="40" y="452">VariableSimple</text>
+  <rect class="dh" x="190" y="432" width="70" height="30"/>
+  <text class="small" x="225" y="452" text-anchor="middle">n: 4</text>
+  <text class="mono" x="40" y="486">VariableTsRc</text>
+  <rect class="dh" x="190" y="466" width="70" height="30"/>
+  <text class="small" x="225" y="486" text-anchor="middle">n: 4</text>
+  <rect class="dh" x="260" y="466" width="130" height="30"/>
+  <text class="small" x="325" y="486" text-anchor="middle">timestamp: 8</text>
+  <rect class="dh" x="390" y="466" width="150" height="30"/>
+  <text class="small" x="465" y="486" text-anchor="middle">record count: 6</text>
+  <text class="small" x="556" y="486">18 bytes in all</text>
+
+  <!-- Key: fill and outline both tell the parts apart. -->
+  <rect class="header" x="600" y="400" width="22" height="14"/>
+  <text class="small" x="630" y="412">solid: segment file header</text>
+  <rect class="dh" x="600" y="424" width="22" height="14"/>
+  <text class="small" x="630" y="436">dashed: data header</text>
+  <rect class="payload" x="600" y="448" width="22" height="14"/>
+  <text class="small" x="630" y="460">white: payload</text>
+</svg>

@@ -854,6 +854,36 @@ Session
     with each session, so a reader that did not announce the boundary
     would appear to hand back two records with the same number.
 
+.. figure:: segment-file.svg
+   :alt: A segment file is its 53-byte header, then records, each a data
+         header and its payload, up to seg_size_max bytes. A record that
+         does not fit continues into the next file of the session, whose
+         header's remaining field says how many bytes of it are owed. The
+         header's nine fields and their sizes are shown, and each format's
+         data header: none for Fixed, 4 bytes for VariableSimple, 18 for
+         VariableTsRc.
+   :width: 100%
+
+   What a segment file holds: its header, then records, each a data
+   header and a payload. A record that does not fit continues into the
+   next file. `Record Formats`_ says what each format's data header holds.
+
+How the pieces work together, in the life of a log that a vehicle sends
+home a file at a time, as `Getting Started`_ does:
+
+.. figure:: log-life.svg
+   :alt: On the vehicle, a program writes records with LogWrite into a
+         log directory, a new segment file started as each fills. As each
+         fills, send moves it out of the log to the radio. The downlink
+         may lose a file: here file 2. On the ground, LogRead reads the
+         files received: records 1 and 2, then one segment file lost,
+         then records 6 to 10.
+   :width: 100%
+
+   A log from the vehicle to the ground. The writer hands each file it
+   fills to ``send``; on the ground, the files that arrive are a log like
+   any other, and the reader says where files went missing.
+
 Record Formats
 ==============
 
@@ -1223,10 +1253,10 @@ with data, and no out-parameter has to double as an error signal.
 ``TCSLOG_STATUS_OK`` is zero and every other code is positive, so ``if
 (status)`` reads as "something happened". The first five are not
 failures at all -- they are what the library reports about the telemetry
-itself, and a caller carries on after each. The full list, and which
-``LogError`` each failure corresponds to, is in
-``docs/design.rst``; ``tcslog_status_str`` gives a short
-description of any of them at runtime.
+itself, and a caller carries on after each. The full list, with the
+``LogError`` and Python exception each corresponds to and what to do
+about it, is `Every outcome, in each language`_; ``tcslog_status_str``
+gives a short description of any of them at runtime.
 
 The numbers are ABI. Once a program has been compiled against the
 header they are fixed, so a code's value never changes and a new one is
@@ -2551,6 +2581,146 @@ buffer too small, a bad sector -- and none of them is a reason to stop
 reading or to do anything to the reader first. A caller can write one loop
 that reads until the log is finished and treats everything else as an
 annotation on the records it got.
+
+Every outcome, in each language
+===============================
+
+Each outcome and failure has one name in each language, and one C
+status code, which is also each Python exception's ``status``. Codes 16
+to 20 come from the C interface's checks and have no ``LogError``; C
+names are ``TCSLOG_STATUS_`` and the name given. Codes 0 to 4 are not
+failures: `What a caller should do with each outcome`_ explains them.
+
+.. list-table:: Every outcome and failure, in Rust, C and Python
+   :header-rows: 1
+   :widths: 5 22 20 20 33
+
+   * - Code
+     - C (``TCSLOG_STATUS_``...)
+     - Rust ``LogError``
+     - Python
+     - What to do
+   * - 0
+     - ``OK``
+     - --
+     - --
+     - Carry on: the call did what was asked.
+   * - 1
+     - ``EOF``
+     - ``Eof``
+     - ``Eof``
+     - Stop reading: the log is finished.
+   * - 2
+     - ``SESSION_END``
+     - ``SessionEnd``
+     - ``SessionEnd``
+     - Tell anything counting records that numbering restarts; read again.
+   * - 3
+     - ``READ_TRUNCATED``
+     - ``ReadTruncated``
+     - ``ReadTruncated``
+     - Telemetry was lost. Use the ``n`` bytes, marked as part of a record;
+       read again.
+   * - 4
+     - ``READ_OVERFLOW``
+     - ``ReadOverflow``
+     - ``ReadOverflow``
+     - Use the ``n`` bytes as the record's front; give later reads a larger
+       buffer; read again.
+   * - 5
+     - ``CLOCK_ERROR``
+     - ``ClockError``
+     - ``ClockError``
+     - Set the real-time clock, then create the writer again.
+   * - 6
+     - ``FIXED_LEN_MISMATCH``
+     - ``FixedLenMismatch``
+     - ``FixedLenMismatch``
+     - Write exactly ``n`` bytes to a ``Fixed(n)`` log; ``n`` is at least 1.
+   * - 7
+     - ``INVALID_HEADER``
+     - ``InvalidHeader``
+     - ``InvalidHeader``
+     - The bytes offered are not a segment file header; check where they came
+       from.
+   * - 8
+     - ``INVALID_PATHNAME``
+     - ``InvalidPathname``
+     - ``InvalidPathname``
+     - Check that the directory exists and is a directory, and the prefix and
+       suffix.
+   * - 9
+     - ``IO_ERROR``
+     - ``IoError``
+     - ``IoError``
+     - Reading: read again, and the reader moves on. Writing: check the
+       storage.
+   * - 10
+     - ``NO_SEGMENT_FILES``
+     - ``NoSegmentFiles``
+     - ``NoSegmentFiles``
+     - Check the directory, prefix and suffix name the log you meant.
+   * - 11
+     - ``PATH_DELIMITER_NOT_ALLOWED``
+     - ``PathDelimiterNotAllowed``
+     - ``PathDelimiterNotAllowed``
+     - Take the ``/`` out of the prefix or suffix.
+   * - 12
+     - ``PAYLOAD_TOO_LARGE``
+     - ``PayloadTooLarge``
+     - ``PayloadTooLarge``
+     - Split the payload into smaller records.
+   * - 13
+     - ``SEG_SIZE_TOO_SMALL``
+     - ``SegSizeTooSmall``
+     - ``SegSizeTooSmall``
+     - Raise ``seg_size_max``; see `Limitations`_.
+   * - 14
+     - ``TIMER_RESOLUTION_ZERO``
+     - ``TimerResolutionZero``
+     - ``TimerResolutionZero``
+     - Give ``TIMER_RESOLUTION`` a value when building; see `The timer
+       resolution`_.
+   * - 15
+     - ``VERSION_MISMATCH``
+     - ``VersionMismatch``
+     - ``VersionMismatch``
+     - Read the file with a tcslog new enough for its format.
+   * - 16
+     - ``NULL_ARGUMENT``
+     - --
+     - ``NullArgument``
+     - Pass a valid pointer where one is required.
+   * - 17
+     - ``NOT_UTF8``
+     - --
+     - ``NotUtf8``
+     - Pass names and text as UTF-8.
+   * - 18
+     - ``PANIC``
+     - --
+     - ``Panic``
+     - A bug in tcslog: report it, with what led to it.
+   * - 19
+     - ``INVALID_FORMAT``
+     - --
+     - ``InvalidFormat``
+     - Give a ``format_tag`` of 0, 1 or 2.
+   * - 20
+     - ``BUFFER_TOO_SMALL``
+     - --
+     - ``BufferTooSmall``
+     - Give a larger text buffer.
+   * - 21
+     - ``NAME_TOO_LONG``
+     - ``NameTooLong``
+     - ``NameTooLong``
+     - Shorten the prefix or suffix to 16 characters or fewer.
+   * - 22
+     - ``TIMESTAMP_OVERFLOW``
+     - ``TimestampOverflow``
+     - ``TimestampOverflow``
+     - The clock reads past 2554; check it.
 
 Limitations
 ===========

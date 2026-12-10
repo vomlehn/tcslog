@@ -8,7 +8,7 @@ all:	index.html manual.html design.html tcslog-prompt.html
 index.html: README.rst
 	rst2html README.rst index.html
 
-manual.html: manual.rst
+manual.html: manual.rst segment-file.svg log-life.svg
 	rst2html manual.rst manual.html
 
 design.html: design.rst

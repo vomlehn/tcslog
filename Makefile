@@ -76,7 +76,7 @@ PROGRAMS := tcslog-gen
 # The packages, each installed by its install-<package>: see install-files.
 PACKAGES := tcslog tcslog-gen
 DOCS     := README.md LICENSE-APACHE LICENSE-MIT CHANGELOG.md \
-	docs/manual.html docs/design.html
+	docs/manual.html docs/design.html docs/segment-file.svg docs/log-life.svg
 EXAMPLES := tcslogc/examples/downlink.c tcslogc/examples/wrapper.cpp \
 	tcslog-py/examples/downlink.py tcslog/examples/sample.rs
 # The hooks HOOKS=1 installs name /opt/tcs, so they are refused with any
