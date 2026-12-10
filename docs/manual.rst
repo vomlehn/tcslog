@@ -263,26 +263,31 @@ which is FHS 3.0's ``/opt/<package>``, in two packages, since a package
 with operational code holds nothing else. ``tcslog``, the operational
 code, installs:
 
-==============================================  =============================
-``include/tcslogc.h``                            the header, for C and C++
-``lib/libtcslogc.so.1``                         the shared library, with
-                                                ``libtcslogc.so`` linked to it
-``lib/libtcslogc.a``                            the static library
-``lib/pkgconfig/tcslogc.pc``                    its pkg-config file
-``lib/python3/site-packages/tcslog/``           the Python 3 package
-``share/doc/tcslog/``                           this manual, the design,
-                                                README, licences, changelog
-==============================================  =============================
+.. table:: What the tcslog package installs
+
+   ==============================================  =============================
+   ``include/tcslogc.h``                            the header, for C and C++
+   ``lib/libtcslogc.so.1``                         the shared library,
+                                                   with ``libtcslogc.so``
+                                                   linked to it
+   ``lib/libtcslogc.a``                            the static library
+   ``lib/pkgconfig/tcslogc.pc``                    its pkg-config file
+   ``lib/python3/site-packages/tcslog/``           the Python 3 package
+   ``share/doc/tcslog/``                           this manual, the design,
+                                                   README, licences, changelog
+   ==============================================  =============================
 
 ``tcslog-gen``, a verification tool, with the examples, installs:
 
-==============================================  =============================
-``bin/tcslog-gen``                              writes test logs
-``sbin/tcslog-gen-links``                       links it into
-                                                ``/usr/local/bin``
-``share/doc/tcslog-gen/``                       licences and notices
-``share/examples/tcslog/``                      the examples
-==============================================  =============================
+.. table:: What the tcslog-gen package installs
+
+   ==============================================  =============================
+   ``bin/tcslog-gen``                              writes test logs
+   ``sbin/tcslog-gen-links``                       links it into
+                                                   ``/usr/local/bin``
+   ``share/doc/tcslog-gen/``                       licences and notices
+   ``share/examples/tcslog/``                      the examples
+   ==============================================  =============================
 
 The packages also install files outside ``/opt/tcs``, each named after
 its package so that no two TCS packages own one. ``tcslog`` installs:
@@ -1677,45 +1682,118 @@ How the Python interface is shaped
 The names are the Rust crate's, with Python's conventions where the two
 differ:
 
-==============================  ======================================  ==================================
-Rust                            C/C++                                   Python 3
-==============================  ======================================  ==================================
-``LogWrite::new(...)``          ``tcslog_write_open``                   ``LogWrite(...)``
-``LogWrite::write``             ``tcslog_write_record``                 ``LogWrite.write``
-``LogWrite::write_str``         ``tcslog_write_record``                 ``LogWrite.write_str``
-``LogWrite::flush``             ``tcslog_write_flush``                  ``LogWrite.flush``
-``LogWrite::clear``             ``tcslog_write_clear``                  ``LogWrite.clear``
-``LogWrite::timer_resolution``  ``tcslog_write_timer_resolution``       ``LogWrite.timer_resolution``
-dropping a ``LogWrite``         ``tcslog_write_close``                  ``LogWrite.close``, or ``with``
-``LogRead::new(...)``           ``tcslog_read_open``                    ``LogRead(...)``
-``LogRead::read``               ``tcslog_read_record``                  ``LogRead.read``
-``LogRead::read_str``           ``tcslog_read_record``                  ``LogRead.read_str``
-``LogRead::iter``               --                                      ``LogRead.iter``, or ``for``
-``LogRead::segments_opened``    ``tcslog_read_segments_opened``         ``LogRead.segments_opened``
-``LogWrite::session_id``        ``tcslog_write_session_id``             ``LogWrite.session_id``
-``current_segment_id``          ``tcslog_write_current_segment_id``     ``LogWrite.current_segment_id``
-``LogWrite::last_meta``         ``tcslog_write_last_meta``              ``LogWrite.last_meta``
-``LogRead::last_meta``          ``tcslog_read_last_meta``               ``LogRead.last_meta``
-``LogRead::current_header``     ``tcslog_read_current_header``          ``LogRead.current_header``
-``collect_opened_headers``      ``tcslog_read_collect_opened_headers``  ``LogRead.collect_opened_headers``
-``take_opened_headers``         --                                      ``LogRead.take_opened_headers``
-``take_opened_headers_into``    ``tcslog_read_take_opened_headers``     --
-``SegmentHeader``               ``TcslogSegmentHeader``                 ``SegmentHeader``
-``SegId`` and ``SegId::parse``  ``tcslog_seg_id_format``, ``_parse``    ``SegId``, ``SegId.parse``
-``format_timestamp``            ``tcslog_format_timestamp``             ``format_timestamp``
-``Meta`` from ``last_meta``     ``TcslogRecordMeta``                    ``RecordMeta``
-dropping a ``LogRead``          ``tcslog_read_close``                   ``LogRead.close``, or ``with``
-``WriteCallbacks``              ``TcslogCallbacks``                     ``WriteCallbacks``
-``Format::Fixed(n)``            ``TCSLOG_FORMAT_FIXED``, ``n``          ``Format.fixed(n)``
-``Format::VariableSimple``      ``TCSLOG_FORMAT_VARIABLE_SIMPLE``       ``Format.VARIABLE_SIMPLE``
-``Format::VariableTsRc``        ``TCSLOG_FORMAT_VARIABLE_TS_RC``        ``Format.VARIABLE_TS_RC``
-``Meta``                        ``TcslogMeta``                          ``Meta``
-``ReadResult``                  ``TcslogReadResult``                    ``ReadResult``
-``Record``                      --                                      ``Record``
-``LogError::Eof`` and the rest  ``TCSLOG_STATUS_EOF`` and the rest      ``Eof`` and the rest
-``SEGMENT_FILE_HEADER_LEN``     ``tcslog_segment_file_header_len``      ``segment_file_header_len()``
-``VERSION_*``                   ``tcslog_format_version``               ``format_version()``
-==============================  ======================================  ==================================
+.. list-table:: The same names in Rust, C/C++ and Python
+   :header-rows: 1
+   :widths: 30 38 32
+
+   * - Rust
+     - C/C++
+     - Python 3
+   * - ``LogWrite::new(...)``
+     - ``tcslog_write_open``
+     - ``LogWrite(...)``
+   * - ``LogWrite::write``
+     - ``tcslog_write_record``
+     - ``LogWrite.write``
+   * - ``LogWrite::write_str``
+     - ``tcslog_write_record``
+     - ``LogWrite.write_str``
+   * - ``LogWrite::flush``
+     - ``tcslog_write_flush``
+     - ``LogWrite.flush``
+   * - ``LogWrite::clear``
+     - ``tcslog_write_clear``
+     - ``LogWrite.clear``
+   * - ``LogWrite::timer_resolution``
+     - ``tcslog_write_timer_resolution``
+     - ``LogWrite.timer_resolution``
+   * - dropping a ``LogWrite``
+     - ``tcslog_write_close``
+     - ``LogWrite.close``, or ``with``
+   * - ``LogRead::new(...)``
+     - ``tcslog_read_open``
+     - ``LogRead(...)``
+   * - ``LogRead::read``
+     - ``tcslog_read_record``
+     - ``LogRead.read``
+   * - ``LogRead::read_str``
+     - ``tcslog_read_record``
+     - ``LogRead.read_str``
+   * - ``LogRead::iter``
+     - --
+     - ``LogRead.iter``, or ``for``
+   * - ``LogRead::segments_opened``
+     - ``tcslog_read_segments_opened``
+     - ``LogRead.segments_opened``
+   * - ``LogWrite::session_id``
+     - ``tcslog_write_session_id``
+     - ``LogWrite.session_id``
+   * - ``current_segment_id``
+     - ``tcslog_write_current_segment_id``
+     - ``LogWrite.current_segment_id``
+   * - ``LogWrite::last_meta``
+     - ``tcslog_write_last_meta``
+     - ``LogWrite.last_meta``
+   * - ``LogRead::last_meta``
+     - ``tcslog_read_last_meta``
+     - ``LogRead.last_meta``
+   * - ``LogRead::current_header``
+     - ``tcslog_read_current_header``
+     - ``LogRead.current_header``
+   * - ``collect_opened_headers``
+     - ``tcslog_read_collect_opened_headers``
+     - ``LogRead.collect_opened_headers``
+   * - ``take_opened_headers``
+     - --
+     - ``LogRead.take_opened_headers``
+   * - ``take_opened_headers_into``
+     - ``tcslog_read_take_opened_headers``
+     - --
+   * - ``SegmentHeader``
+     - ``TcslogSegmentHeader``
+     - ``SegmentHeader``
+   * - ``SegId`` and ``SegId::parse``
+     - ``tcslog_seg_id_format``, ``_parse``
+     - ``SegId``, ``SegId.parse``
+   * - ``format_timestamp``
+     - ``tcslog_format_timestamp``
+     - ``format_timestamp``
+   * - ``Meta`` from ``last_meta``
+     - ``TcslogRecordMeta``
+     - ``RecordMeta``
+   * - dropping a ``LogRead``
+     - ``tcslog_read_close``
+     - ``LogRead.close``, or ``with``
+   * - ``WriteCallbacks``
+     - ``TcslogCallbacks``
+     - ``WriteCallbacks``
+   * - ``Format::Fixed(n)``
+     - ``TCSLOG_FORMAT_FIXED``, ``n``
+     - ``Format.fixed(n)``
+   * - ``Format::VariableSimple``
+     - ``TCSLOG_FORMAT_VARIABLE_SIMPLE``
+     - ``Format.VARIABLE_SIMPLE``
+   * - ``Format::VariableTsRc``
+     - ``TCSLOG_FORMAT_VARIABLE_TS_RC``
+     - ``Format.VARIABLE_TS_RC``
+   * - ``Meta``
+     - ``TcslogMeta``
+     - ``Meta``
+   * - ``ReadResult``
+     - ``TcslogReadResult``
+     - ``ReadResult``
+   * - ``Record``
+     - --
+     - ``Record``
+   * - ``LogError::Eof`` and the rest
+     - ``TCSLOG_STATUS_EOF`` and the rest
+     - ``Eof`` and the rest
+   * - ``SEGMENT_FILE_HEADER_LEN``
+     - ``tcslog_segment_file_header_len``
+     - ``segment_file_header_len()``
+   * - ``VERSION_*``
+     - ``tcslog_format_version``
+     - ``format_version()``
 
 The table is the whole of the reading and writing interface, and the
 three columns cover the same ground. What is Rust's alone is what only
@@ -2500,12 +2578,14 @@ Record size
     The bytes each record's data header takes, ahead of its payload,
     depend on the format and on the version of the stored format:
 
-    =======  =====  ==================  ================
-    Version  Fixed  ``VariableSimple``  ``VariableTsRc``
-    =======  =====  ==================  ================
-    1.0      0      4                   16
-    1.1      0      4                   18
-    =======  =====  ==================  ================
+    .. table:: A record's data header, in bytes
+
+       =======  =====  ==================  ================
+       Version  Fixed  ``VariableSimple``  ``VariableTsRc``
+       =======  =====  ==================  ================
+       1.0      0      4                   16
+       1.1      0      4                   18
+       =======  =====  ==================  ================
 
 Segment file size
     ``seg_size_max`` is 32 bits, so a segment file is at most 4294967295
@@ -2517,11 +2597,13 @@ Segment file size
     The header's length is fixed by the on-disk format's version, of
     which only the major and minor numbers matter here:
 
-    =======  ============
-    Version  Header bytes
-    =======  ============
-    1.0      53
-    =======  ============
+    .. table:: A segment file header's length
+
+       =======  ============
+       Version  Header bytes
+       =======  ============
+       1.0      53
+       =======  ============
 
 Dates
     Timestamps and segment file identifiers are 64-bit unsigned counts of

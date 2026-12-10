@@ -1996,41 +1996,45 @@ news about the telemetry, and a caller continues after each -- though
 after ``TCSLOG_STATUS_READ_OVERFLOW`` it continues at the following
 record, the overflowed one having been skipped past:
 
-==== ================================ ============================================================
-Code Name                             Meaning
-==== ================================ ============================================================
-0    ``TCSLOG_STATUS_OK``             The call did what was asked.
-1    ``TCSLOG_STATUS_EOF``            No more records. A read loop ends here.
-2    ``TCSLOG_STATUS_SESSION_END``    Writing stopped and started again; read again.
-3    ``TCSLOG_STATUS_READ_TRUNCATED`` Telemetry lost; ``n`` and ``lost`` say how much. Read again.
-4    ``TCSLOG_STATUS_READ_OVERFLOW``  Record larger than the buffer; ``n`` is its captured front.
-==== ================================ ============================================================
+.. table:: The status codes that are not failures
+
+   ==== ================================ ============================================================
+   Code Name                             Meaning
+   ==== ================================ ============================================================
+   0    ``TCSLOG_STATUS_OK``             The call did what was asked.
+   1    ``TCSLOG_STATUS_EOF``            No more records. A read loop ends here.
+   2    ``TCSLOG_STATUS_SESSION_END``    Writing stopped and started again; read again.
+   3    ``TCSLOG_STATUS_READ_TRUNCATED`` Telemetry lost; ``n`` and ``lost`` say how much. Read again.
+   4    ``TCSLOG_STATUS_READ_OVERFLOW``  Record larger than the buffer; ``n`` is its captured front.
+   ==== ================================ ============================================================
 
 The rest are failures. Each maps one-to-one onto a ``LogError``
 variant, except the last five, which the binding itself produces:
 
-==== ============================================ ==========================================
-Code Name                                         ``LogError``
-==== ============================================ ==========================================
-5    ``TCSLOG_STATUS_CLOCK_ERROR``                ``ClockError``
-6    ``TCSLOG_STATUS_FIXED_LEN_MISMATCH``         ``FixedLenMismatch``
-7    ``TCSLOG_STATUS_INVALID_HEADER``             ``InvalidHeader``
-8    ``TCSLOG_STATUS_INVALID_PATHNAME``           ``InvalidPathname``
-9    ``TCSLOG_STATUS_IO_ERROR``                   ``IoError``
-10   ``TCSLOG_STATUS_NO_SEGMENT_FILES``           ``NoSegmentFiles``
-11   ``TCSLOG_STATUS_PATH_DELIMITER_NOT_ALLOWED`` ``PathDelimiterNotAllowed``
-12   ``TCSLOG_STATUS_PAYLOAD_TOO_LARGE``          ``PayloadTooLarge``
-13   ``TCSLOG_STATUS_SEG_SIZE_TOO_SMALL``         ``SegSizeTooSmall``
-14   ``TCSLOG_STATUS_TIMER_RESOLUTION_ZERO``      ``TimerResolutionZero``
-15   ``TCSLOG_STATUS_VERSION_MISMATCH``           ``VersionMismatch``
-16   ``TCSLOG_STATUS_NULL_ARGUMENT``              none: a null pointer where one is required
-17   ``TCSLOG_STATUS_NOT_UTF8``                   none: a string that is not UTF-8
-18   ``TCSLOG_STATUS_PANIC``                      none: a panic caught at the boundary
-19   ``TCSLOG_STATUS_INVALID_FORMAT``             none: a ``format_tag`` outside the three
-20   ``TCSLOG_STATUS_BUFFER_TOO_SMALL``           none: a text buffer too short for the text
-21   ``TCSLOG_STATUS_NAME_TOO_LONG``              ``NameTooLong``
-22   ``TCSLOG_STATUS_TIMESTAMP_OVERFLOW``         ``TimestampOverflow``
-==== ============================================ ==========================================
+.. table:: The failure status codes
+
+   ==== ============================================ ==========================================
+   Code Name                                         ``LogError``
+   ==== ============================================ ==========================================
+   5    ``TCSLOG_STATUS_CLOCK_ERROR``                ``ClockError``
+   6    ``TCSLOG_STATUS_FIXED_LEN_MISMATCH``         ``FixedLenMismatch``
+   7    ``TCSLOG_STATUS_INVALID_HEADER``             ``InvalidHeader``
+   8    ``TCSLOG_STATUS_INVALID_PATHNAME``           ``InvalidPathname``
+   9    ``TCSLOG_STATUS_IO_ERROR``                   ``IoError``
+   10   ``TCSLOG_STATUS_NO_SEGMENT_FILES``           ``NoSegmentFiles``
+   11   ``TCSLOG_STATUS_PATH_DELIMITER_NOT_ALLOWED`` ``PathDelimiterNotAllowed``
+   12   ``TCSLOG_STATUS_PAYLOAD_TOO_LARGE``          ``PayloadTooLarge``
+   13   ``TCSLOG_STATUS_SEG_SIZE_TOO_SMALL``         ``SegSizeTooSmall``
+   14   ``TCSLOG_STATUS_TIMER_RESOLUTION_ZERO``      ``TimerResolutionZero``
+   15   ``TCSLOG_STATUS_VERSION_MISMATCH``           ``VersionMismatch``
+   16   ``TCSLOG_STATUS_NULL_ARGUMENT``              none: a null pointer where one is required
+   17   ``TCSLOG_STATUS_NOT_UTF8``                   none: a string that is not UTF-8
+   18   ``TCSLOG_STATUS_PANIC``                      none: a panic caught at the boundary
+   19   ``TCSLOG_STATUS_INVALID_FORMAT``             none: a ``format_tag`` outside the three
+   20   ``TCSLOG_STATUS_BUFFER_TOO_SMALL``           none: a text buffer too short for the text
+   21   ``TCSLOG_STATUS_NAME_TOO_LONG``              ``NameTooLong``
+   22   ``TCSLOG_STATUS_TIMESTAMP_OVERFLOW``         ``TimestampOverflow``
+   ==== ============================================ ==========================================
 
 ``tcslog_status_str``, above, renders any of these at runtime, including
 a value this build does not recognize.
@@ -2740,7 +2744,7 @@ differs from every row's is a row of its own, however small the
 difference: two cases that look combinable but are not share no stored
 file and prove nothing about each other.
 
-.. list-table::
+.. list-table:: The cases
    :header-rows: 1
    :widths: 21 20 8 7 17 27
 

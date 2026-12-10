@@ -713,6 +713,7 @@ which is FHS 3.0's <tt class="docutils literal"><span class="pre">/opt/&lt;packa
 with operational code holds nothing else. <tt class="docutils literal">tcslog</tt>, the operational
 code, installs:</p>
 <table border="1" class="docutils">
+<caption>What the tcslog package installs</caption>
 <colgroup>
 <col width="61%" />
 <col width="39%" />
@@ -722,8 +723,9 @@ code, installs:</p>
 <td>the header, for C and C++</td>
 </tr>
 <tr><td><tt class="docutils literal">lib/libtcslogc.so.1</tt></td>
-<td>the shared library, with
-<tt class="docutils literal">libtcslogc.so</tt> linked to it</td>
+<td>the shared library,
+with <tt class="docutils literal">libtcslogc.so</tt>
+linked to it</td>
 </tr>
 <tr><td><tt class="docutils literal">lib/libtcslogc.a</tt></td>
 <td>the static library</td>
@@ -742,6 +744,7 @@ README, licences, changelog</td>
 </table>
 <p><tt class="docutils literal"><span class="pre">tcslog-gen</span></tt>, a verification tool, with the examples, installs:</p>
 <table border="1" class="docutils">
+<caption>What the tcslog-gen package installs</caption>
 <colgroup>
 <col width="61%" />
 <col width="39%" />
@@ -2141,10 +2144,11 @@ sits in. So an installed package needs neither variable.</p>
 <p>The names are the Rust crate's, with Python's conventions where the two
 differ:</p>
 <table border="1" class="docutils">
+<caption>The same names in Rust, C/C++ and Python</caption>
 <colgroup>
-<col width="29%" />
-<col width="37%" />
-<col width="33%" />
+<col width="30%" />
+<col width="38%" />
+<col width="32%" />
 </colgroup>
 <thead valign="bottom">
 <tr><th class="head">Rust</th>
@@ -3002,6 +3006,7 @@ file: it continues into the next one.</p>
 <p>The bytes each record's data header takes, ahead of its payload,
 depend on the format and on the version of the stored format:</p>
 <table border="1" class="last docutils">
+<caption>A record's data header, in bytes</caption>
 <colgroup>
 <col width="15%" />
 <col width="11%" />
@@ -3038,6 +3043,7 @@ segment file size</a>.</p>
 <p>The header's length is fixed by the on-disk format's version, of
 which only the major and minor numbers matter here:</p>
 <table border="1" class="last docutils">
+<caption>A segment file header's length</caption>
 <colgroup>
 <col width="37%" />
 <col width="63%" />

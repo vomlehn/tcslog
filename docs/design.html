@@ -2280,6 +2280,7 @@ news about the telemetry, and a caller continues after each -- though
 after <tt class="docutils literal">TCSLOG_STATUS_READ_OVERFLOW</tt> it continues at the following
 record, the overflowed one having been skipped past:</p>
 <table border="1" class="docutils">
+<caption>The status codes that are not failures</caption>
 <colgroup>
 <col width="4%" />
 <col width="33%" />
@@ -2317,6 +2318,7 @@ record, the overflowed one having been skipped past:</p>
 <p>The rest are failures. Each maps one-to-one onto a <tt class="docutils literal">LogError</tt>
 variant, except the last five, which the binding itself produces:</p>
 <table border="1" class="docutils">
+<caption>The failure status codes</caption>
 <colgroup>
 <col width="4%" />
 <col width="49%" />
@@ -3047,6 +3049,7 @@ differs from every row's is a row of its own, however small the
 difference: two cases that look combinable but are not share no stored
 file and prove nothing about each other.</p>
 <table border="1" class="docutils">
+<caption>The cases</caption>
 <colgroup>
 <col width="21%" />
 <col width="20%" />
