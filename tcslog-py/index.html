@@ -266,6 +266,10 @@ install tcslog itself, whose <code>make install</code> installs the
 library, its C and C++ headers and this package together, then, in a
 virtual environment,</p>
 <pre><code>pip install tcslog</code></pre>
+<p>PyPI publication is pending: until tcslog is on PyPI, pip answers
+<code>No matching distribution found for tcslog</code>, and
+<code>pip install ./tcslog-py</code> from a tcslog checkout installs the
+package instead.</p>
 <p>The package finds the library through <code>TCSLOG_LIB</code>, if it
 is set, then beside the package, then as <code>libtcslogc.so.1</code> in
 the <code>lib/</code> of the tree it was installed into, then on the

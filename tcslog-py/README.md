@@ -20,6 +20,10 @@ headers and this package together, then, in a virtual environment,
 
     pip install tcslog
 
+PyPI publication is pending: until tcslog is on PyPI, pip answers `No
+matching distribution found for tcslog`, and `pip install ./tcslog-py`
+from a tcslog checkout installs the package instead.
+
 The package finds the library through `TCSLOG_LIB`, if it is set, then
 beside the package, then as `libtcslogc.so.1` in the `lib/` of the tree
 it was installed into, then on the loader's path (`LD_LIBRARY_PATH`).
