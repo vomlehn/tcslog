@@ -173,7 +173,7 @@ carries its own identity, so a file that has been renamed, or copied out
 of its directory, can still be identified and its contents examined.
 
 Alternatives
-============
+------------
 
 The main alternative is Linux's ``logrotate``: a program writes one
 growing log file, and ``logrotate``, run periodically, renames it once it
@@ -203,166 +203,184 @@ next one is whole. Tcslog's segment files say where they belong, and its
 reader finds a lost file, says how much was lost, and carries on from the
 next whole record. See `Advantages when things go wrong`_.
 
-Limitations
-===========
+Installing
+==========
 
-Format version
-    This release writes segment files in version 1.1.0 of the stored
-    format (``VERSION_MAJOR``, ``VERSION_MINOR`` and ``VERSION_PATCH``),
-    and reads files whose version is 1.0.\ *x* or 1.1.\ *x*: the same
-    major version, and a minor version no greater than its own. Version
-    1.1 widened a ``VariableTsRc`` record count from 32 bits to 48 (see
-    Record count, below); a version 1.0 file, as tcslog 0.5 wrote, is read
-    with its 32-bit counts. Any other file, among them those of version
-    0.1.0 that tcslog 0.4.3 and earlier wrote, is refused with
-    ``VersionMismatch``.
+Tcslog comes three ways, and which to take depends on the language a
+program is written in:
 
-Record size
-    A ``Fixed(n)`` record's payload is exactly ``n`` bytes, and ``n`` is
-    from 1 to 4294967295. A payload and its data header together fit in
-    32 bits, so a ``VariableSimple`` payload is 0 to 4294967291 bytes and
-    a ``VariableTsRc`` one 0 to 4294967277. A longer payload is refused
-    with ``PayloadTooLarge``, and a ``Fixed`` payload of any other length
-    with ``FixedLenMismatch``. A record may be larger than a segment
-    file: it continues into the next one.
+* **C, C++ and Python** take the ``tcslog`` package, a .deb or an RPM,
+  which holds the C library, its header and the Python package. See
+  `From the packages`_.
+* **Rust** takes the ``tcslog`` crate from crates.io. See `With cargo,
+  for Rust`_.
+* **Looking at a log** from the command line takes tcslog-tools. See
+  `Inspecting a log: tcslog-tools`_.
 
-    The bytes each record's data header takes, ahead of its payload,
-    depend on the format and on the version of the stored format:
+To build tcslog itself, see `Building from the Source`_.
 
-    =======  =====  ==================  ================
-    Version  Fixed  ``VariableSimple``  ``VariableTsRc``
-    =======  =====  ==================  ================
-    1.0      0      4                   16
-    1.1      0      4                   18
-    =======  =====  ==================  ================
+From the packages
+-----------------
 
-Segment file size
-    ``seg_size_max`` is 32 bits, so a segment file is at most 4294967295
-    bytes, its 53-byte header included. It must be more than the header
-    and one data header: at least 54 bytes for ``Fixed``, 58 for
-    ``VariableSimple`` and 72 for ``VariableTsRc``. See `Choosing a
-    segment file size`_.
+The packages are for x86-64 Linux with glibc 2.34 or later, such as
+Ubuntu 22.04, Debian 12 and Fedora 35 or later. ``tcslog`` is the
+library; ``tcslog-gen``, which writes test logs, and the examples are a
+package of their own, and most programs don't need it.
 
-    The header's length is fixed by the on-disk format's version, of
-    which only the major and minor numbers matter here:
+1. Download the package for your system from the `v0.7.0 release
+   <https://github.com/vomlehn/tcslog/releases/tag/v0.7.0>`__::
 
-    =======  ============
-    Version  Header bytes
-    =======  ============
-    1.0      53
-    =======  ============
+      # Debian, Ubuntu
+      curl -LO https://github.com/vomlehn/tcslog/releases/download/v0.7.0/tcslog_0.7.0-1_amd64.deb
+      # Fedora, Red Hat
+      curl -LO https://github.com/vomlehn/tcslog/releases/download/v0.7.0/tcslog-0.7.0-1.x86_64.rpm
 
-Dates
-    Timestamps and segment file identifiers are 64-bit unsigned counts of
-    nanoseconds since the UNIX epoch, 1970-01-01T00:00:00Z. The latest
-    they can hold is 2554-07-21T23:34:33.709551615Z. A writer refuses a
-    real-time clock that reads the epoch itself with ``ClockError``, and
-    from the moment the clock reaches that latest time, creating a writer,
-    writing a ``VariableTsRc`` record and starting a segment file all fail
-    with ``TimestampOverflow``.
+2. Install it, giving the file's path, ``./`` included, so that the
+   installer takes the file rather than looking for a package of that
+   name::
 
-Record count
-    A ``VariableTsRc`` record's count starts at 1 in each session and is
-    stored in 48 bits, so a session counts at most ``RECORD_COUNT_MAX``,
-    281474976710655 (2\ :sup:`48` - 1), records: at 100,000 records a
-    second, about 89 years of them. A version 1.0 file stores it in 32
-    bits, at most 4294967295, under 12 hours at that rate. The record
-    after the last count begins a new
-    session, which counts it 1, and a reader reports the session boundary
-    before it, as after any other. A wrapped count would number two
-    records of one session alike; `the design
-    <https://vomlehn.github.io/tcslog/docs/design.html#data-header-format>`__
-    gives the reasons. The sequence number of a session's segment files is 64
-    bits, and stops at its largest value rather than wrapping.
+      sudo apt install ./tcslog_0.7.0-1_amd64.deb
+      sudo dnf install ./tcslog-0.7.0-1.x86_64.rpm
 
-Reading
-    The record iterator reads a record's payload into a 64 KiB buffer by
-    default, its data header being read separately, and returns a longer
-    record cut short and marked as truncated; ``read`` with a caller's
-    buffer reports ``ReadOverflow`` instead. ``tcslog-dump``, in
-    tcslog-tools, reads into 64 KiB as well, and its ``--rec-size``
-    option takes an unsigned integer, at least 1, that is the largest
-    payload in bytes it reads without truncation. A reader lists the
-    log's files once, when it is opened, so it doesn't see files written
-    after that.
+3. Log out and in again, or run ``. /etc/profile.d/tcslog.sh``, so that
+   pkg-config finds the library.
 
-One writer per log
-    Nothing locks a log. A new ``LogWrite`` first hands every segment
-    file already in the log to ``send``, so a second writer on the same
-    directory, prefix and suffix would send away the files of the first.
+4. Check it::
 
-File names
-    A segment file's name is the prefix, a 19-character identifier and
-    the suffix, and the prefix and the suffix are at most 16 characters
-    (``PREFIX_SUFFIX_MAX_CHARS``) each, so a name is at most 51
-    characters. A longer prefix or suffix is refused with
-    ``NameTooLong``, and one holding ``/`` or ``\`` with
-    ``PathDelimiterNotAllowed``.
-    The file system must be able to create a file only if it doesn't
-    already exist, as Tcslog names new files that way.
+      pkg-config --modversion tcslogc
+      python3 -c 'import tcslog; print(tcslog.format_version())'
 
-Concepts
-========
+   They print ``0.7.0``, the library's version, and ``(1, 1, 0)``, the
+   version of the stored format it writes.
 
-Segment file
-    One file of a log. It holds a header followed by records. At most
-    ``seg_size_max`` bytes, and exactly that many unless it is the last
-    one of a run.
+To remove it: ``sudo apt remove tcslog`` or ``sudo dnf remove tcslog``.
 
-Log
-    A directory together with a prefix and a suffix. Every file in that
-    directory whose name begins with the prefix and ends with the suffix
-    is a segment file of that log. One directory can therefore hold
-    several unrelated logs, distinguished by their prefixes.
+Where the packages put things
+-----------------------------
 
-Record
-    One unit of telemetry: a payload supplied by the caller, together
-    with whatever metadata the log's format adds. A record may be larger
-    than a segment file, in which case it continues into the next one.
+Everything installs under ``/opt/tcs``, the tree the TCS packages share,
+which is FHS 3.0's ``/opt/<package>``, in two packages, since a package
+with operational code holds nothing else. ``tcslog``, the operational
+code, installs:
 
-Session
-    Everything one ``LogWrite`` writes. Constructing a ``LogWrite``
-    starts a session, and so does the first write after ``clear()``. A
-    reader reports a boundary between one session and the next before
-    returning the records of the later one.
+==============================================  =============================
+``include/tcslogc.h``                            the header, for C and C++
+``lib/libtcslogc.so.1``                         the shared library, with
+                                                ``libtcslogc.so`` linked to it
+``lib/libtcslogc.a``                            the static library
+``lib/pkgconfig/tcslogc.pc``                    its pkg-config file
+``lib/python3/site-packages/tcslog/``           the Python 3 package
+``share/doc/tcslog/``                           this manual, the design,
+                                                README, licences, changelog
+==============================================  =============================
 
-    Sessions matter because a new one begins whenever writing was
-    interrupted -- deliberately, or by a fault. Record numbering restarts
-    with each session, so a reader that did not announce the boundary
-    would appear to hand back two records with the same number.
+``tcslog-gen``, a verification tool, with the examples, installs:
 
-Building and Installation
-=========================
+==============================================  =============================
+``bin/tcslog-gen``                              writes test logs
+``sbin/tcslog-gen-links``                       links it into
+                                                ``/usr/local/bin``
+``share/doc/tcslog-gen/``                       licences and notices
+``share/examples/tcslog/``                      the examples
+==============================================  =============================
 
-Prerequisites
+The packages also install files outside ``/opt/tcs``, each named after
+its package so that no two TCS packages own one. ``tcslog`` installs:
+
+* ``/etc/ld.so.conf.d/tcslog.conf``, so the loader finds the library;
+* ``/etc/profile.d/tcslog.sh``, which adds ``/opt/tcs/lib/pkgconfig`` to
+  ``PKG_CONFIG_PATH``, unless it is there already; and
+* ``tcslog.pth`` in the system Python's own directory, which puts
+  ``/opt/tcs/lib/python3/site-packages`` on Python's path: in
+  ``/usr/lib/python3/dist-packages`` for the .deb; the RPM writes it into
+  the installed python3's ``/usr/lib/python3.X/site-packages`` when it is
+  installed, and again when python3 is upgraded.
+
+``tcslog-gen`` installs ``/etc/profile.d/tcslog-gen.sh``, which adds
+``/opt/tcs/bin`` to ``PATH``.
+
+Login shells find ``/opt/tcs/bin`` through
+``/etc/profile.d/tcslog-gen.sh``, but sudo, cron and other minimal
+environments do not read it, and so do not find the programs. To make
+them available everywhere, link them into ``/usr/local/bin``, which is
+on every one of those paths, sudo's ``secure_path`` included::
+
+    sudo /opt/tcs/sbin/tcslog-gen-links            # link them
+    sudo /opt/tcs/sbin/tcslog-gen-links --remove   # undo it
+
+``--dir`` names another directory, such as ``/opt/bin``. It links only
+this package's own programs, written into it when it was installed, so
+it never touches another TCS package's; it leaves anything already in
+the way alone, says so, and exits 1 once it has linked the rest. It is
+never run for you: removing the package removes its links, from
+``/usr/local/bin`` and ``/opt/bin``, but installing it makes none, the
+choice being the administrator's. After ``make install``, ``sudo make
+links`` and ``sudo make unlinks`` do the same, with ``LINKDIR`` naming
+the directory.
+
+For C and C++
 -------------
 
-A Rust toolchain of version 1.75 or later. Tcslog depends on nothing
-outside the standard library except a small error-handling helper, so
-using the crate needs nothing else installed. Building this repository --
-the C library, the documents, the tests and the packages -- needs more,
-which the README's "Building" lists and ``make install-tools`` installs.
+Include the one header, from C and from C++ alike, and let pkg-config
+give the flags::
 
-The real-time clock must be set
--------------------------------
+    #include "tcslogc.h"             /* from C and from C++ */
 
-**The system's real-time clock must hold the correct time before any
-Tcslog function is called.** On a system that acquires the time from
-elsewhere -- a ground station, a GPS receiver, an NTP server, a
-real-time clock chip read at boot -- that acquisition has to complete
-first.
+    cc  prog.c   $(pkg-config --cflags --libs tcslogc)
+    c++ prog.cpp $(pkg-config --cflags --libs tcslogc)
 
-``LogWrite::new`` checks what it can. Most systems leave an unset clock
-at the UNIX epoch or before it, so a clock that does not read later than
-the epoch is taken as unset and refused with ``ClockError``; the log is
-not created and nothing is written. A clock that is set but wrong cannot
-be detected, and Tcslog does not try: the times it records are then
-wrong by however much the clock is, and nothing later corrects them.
+``pkg-config --static --libs tcslogc`` adds what a program linking the
+static library needs besides it. A copy installed without the package's
+hooks, as `Building from the Source`_ describes, needs
+``PKG_CONFIG_PATH=/opt/tcs/lib/pkgconfig`` to build and
+``LD_LIBRARY_PATH=/opt/tcs/lib`` to run. `Calling From C/C++`_ says how
+to use it.
 
-The reason the requirement is this strict, rather than a matter of tidy
-timestamps, is in `The clock a writer keeps`_: a writer reads the
-real-time clock exactly once, when it is constructed, and a correction
-arriving after that does not reach the identifiers already minted.
+For Python
+----------
+
+The ``tcslog`` package installs the Python package too, and its
+``tcslog.pth`` puts it on the system Python's path, so ``import tcslog``
+works with nothing set. It runs on Python 3.8 or later and needs nothing
+outside the standard library. The library's Python package is also
+meant for PyPI::
+
+    pip install tcslog
+
+PyPI publication is pending: until tcslog is on PyPI, pip answers ``No
+matching distribution found for tcslog``. Until then, in a virtual
+environment, which doesn't read the system's ``.pth`` files, install the
+package from a checkout of this repository, with the .deb or RPM
+installed for the library::
+
+    pip install ./tcslog-py
+
+With cargo, for Rust
+--------------------
+
+Name the crate as a dependency::
+
+    [dependencies]
+    tcslog = "0.7"
+
+Or, working inside a checkout of this repository::
+
+    [dependencies]
+    tcslog = { path = "../tcslog" }
+
+Then build as usual::
+
+    cargo build
+
+A writer needs the machine's timer resolution, given when the crate is
+built, as `The timer resolution`_ below says. `6. Write and read a log
+from Rust`_ is a complete program that writes a log and reads it back.
+
+Note that ``()`` as the callbacks does nothing when a segment file
+fills, which leaves the files in the directory. That suits development
+and the examples. A program storing telemetry in earnest should
+pass a handler of its own, implementing ``send``; see `Handing over a
+segment file`_.
 
 The timer resolution
 --------------------
@@ -418,75 +436,28 @@ created. A program that only reads can take the crate without the
 default features and supply no value at all::
 
     [dependencies]
-    tcslog = { version = "0.6", default-features = false }
+    tcslog = { version = "0.7", default-features = false }
 
-Building a program against the library
---------------------------------------
+The real-time clock must be set
+-------------------------------
 
-Name the crate as a dependency::
+**The system's real-time clock must hold the correct time before any
+Tcslog function is called.** On a system that acquires the time from
+elsewhere -- a ground station, a GPS receiver, an NTP server, a
+real-time clock chip read at boot -- that acquisition has to complete
+first.
 
-    [dependencies]
-    tcslog = "0.6"
+``LogWrite::new`` checks what it can. Most systems leave an unset clock
+at the UNIX epoch or before it, so a clock that does not read later than
+the epoch is taken as unset and refused with ``ClockError``; the log is
+not created and nothing is written. A clock that is set but wrong cannot
+be detected, and Tcslog does not try: the times it records are then
+wrong by however much the clock is, and nothing later corrects them.
 
-Or, working inside a checkout of this repository::
-
-    [dependencies]
-    tcslog = { path = "../tcslog" }
-
-Then build as usual::
-
-    cargo build
-
-A complete program that writes a log and reads it back:
-
-.. code-block:: rust
-
-    use tcslog::{
-        Format, LogError, LogRead, LogWrite, WriteCallbacks,
-        SEGMENT_FILE_HEADER_LEN,
-    };
-
-    fn main() -> Result<(), LogError> {
-        // Segment files of one kibibyte of telemetry each.
-        let seg_size_max = SEGMENT_FILE_HEADER_LEN + 1024;
-
-        let mut log = LogWrite::new(
-            "/var/telemetry",
-            "tlm-",
-            ".seg",
-            seg_size_max,
-            Format::VariableTsRc,
-            (),  // no callbacks: see Callbacks: WriteCallbacks
-        )?;
-        log.write_str("attitude nominal")?;
-        log.write(&[0x01, 0x02, 0x03])?;
-        log.flush()?;
-        drop(log);
-
-        let mut log = LogRead::new("/var/telemetry", "tlm-", ".seg")?;
-        let mut buf = [0u8; 256];
-        loop {
-            match log.read(&mut buf) {
-                Ok(result) => {
-                    let payload = &buf[..result.n as usize];
-                    println!("{}", String::from_utf8_lossy(payload));
-                }
-                Err(LogError::Eof) => break,
-                Err(LogError::SessionEnd) => println!("-- end of session --"),
-                Err(LogError::ReadTruncated { lost, n }) => {
-                    println!("lost {lost} file(s); {n} byte(s) recovered");
-                }
-                Err(e) => return Err(e),
-            }
-        }
-        Ok(())
-    }
-
-Note that ``()`` as the callbacks does nothing when a segment file
-fills, which leaves the files in the directory. That suits development
-and the examples above. A program storing telemetry in earnest should
-pass a handler of its own, implementing ``send``; see `Handing over a
-segment file`_.
+The reason the requirement is this strict, rather than a matter of tidy
+timestamps, is in `The clock a writer keeps`_: a writer reads the
+real-time clock exactly once, when it is constructed, and a correction
+arriving after that does not reach the identifiers already minted.
 
 Inspecting a log: tcslog-tools
 ------------------------------
@@ -501,112 +472,382 @@ from the registry::
 
     cargo install tcslog-tools
 
-or as the ``tcslog-tools`` package, which ``make deb`` and ``make rpm``
-in that repository build, installing both under ``/opt/tcs/bin``.
+or as the ``tcslog-tools`` package, a .deb or an RPM from its `GitHub
+releases <https://github.com/vomlehn/tcslog-tools/releases>`__, which
+installs both under ``/opt/tcs/bin``.
 
 Their own documentation -- installing them, their arguments, and their
 options -- is ``docs/tcslog-tools.rst`` in the `tcslog-tools repository
 <https://github.com/vomlehn/tcslog-tools>`_.
 
-The error-recovery suite under ``test/`` drives both tools, so it needs
-a checkout of that repository. ``bin/tcslog-tool`` is what finds it: it
-expects ``../tcslog-tools`` beside this repository, and ``TCSLOG_TOOLS``
-points it somewhere else.
+Getting Started
+===============
 
-Running the sample
-------------------
+This chapter writes a log, reads it back, sends its files away as a
+vehicle would, loses one of them, and reads what is left, in a few
+short programs: in Python, which needs nothing compiled, then reading
+the same log from C and writing one from Rust. Each step shows what it
+prints. The times and the segment file names you see will be your own.
 
-The ``sample`` example writes a small demonstration log, so that it and
-``tcslog-dump`` form a runnable pair for someone meeting the crate for
-the first time. It is an example of the library crate, so it needs no
-separate build step and is compiled by ``cargo test`` along with
-everything else.
+Before you start
+----------------
 
-It takes the log directory, prefix, and suffix as positional arguments,
-in that order -- the same three ``tcslog-dump`` takes, so a log written
-by one is read back by the other::
+* For Python and C, install the ``tcslog`` package, as `From the
+  packages`_ says. For Rust, have a Rust toolchain, 1.75 or later, from
+  https://rustup.rs.
+* Make a directory to work in, and ``cd`` into it.
+* Check that the system's clock is set: ``date`` should print today.
+  `The real-time clock must be set`_ says why it matters.
 
-    cargo run --example sample -- /tmp/demo demo- .seg --verbose
-    ./bin/tcslog-tool tcslog-dump /tmp/demo demo- .seg --verbose
+1. Write a log
+--------------
 
-``bin/run-sample`` does the same against a temporary directory, lists
-the segment files it wrote, and deletes the directory afterwards::
+1. Save this as ``write-log.py``. It writes ten records, each a short
+   piece of text, into a log in the directory ``demo-log``, whose
+   segment files are named ``tlm-``, an identifier, and ``.seg``. Each
+   segment file holds at most 64 bytes of records, so that ten fill
+   several::
 
-    ./bin/run-sample --verbose
+      import os
 
-The example's source, ``tcslog/examples/sample.rs``, is the shortest
-complete illustration of the writing side: the segment size it picks,
-the callbacks it supplies, and what it does with the session ID.
+      import tcslog
 
-Callbacks with a context
-------------------------
+      os.makedirs("demo-log", exist_ok=True)
+      callbacks = tcslog.WriteCallbacks()  # keep filled files in the log
+      with tcslog.LogWrite("demo-log", "tlm-", ".seg",
+                           tcslog.segment_file_header_len() + 64,
+                           tcslog.Format.VARIABLE_TS_RC, callbacks) as log:
+          for i in range(1, 11):
+              log.write_str(f"temp={20 + i}C")
+      print("wrote 10 records")
 
-Because ``WriteCallbacks`` is a trait, the callbacks reach whatever the
-implementation holds -- a radio handle, a queue of files awaiting a
-downlink pass, a counter. That is the usual reason to implement it on
-something other than a unit struct:
+   ``Format.VARIABLE_TS_RC`` stores each record with the time it was
+   written and its number; `Record Formats`_ gives the others.
 
-.. code-block:: rust
+2. Run it, and look at the log::
 
-    use std::path::Path;
-    use tcslog::{Format, LogWrite, WriteCallbacks, SEGMENT_FILE_HEADER_LEN};
+      $ python3 write-log.py
+      wrote 10 records
+      $ ls demo-log
+      tlm-18ef-f418-51e5-5d06.seg
+      tlm-18ef-f418-51e6-46c7.seg
+      tlm-18ef-f418-51e6-bb85.seg
+      tlm-18ef-f418-51e7-313b.seg
+      tlm-18ef-f418-51e7-8d81.seg
 
-    struct Downlink<'a> {
-        queued: &'a mut usize,
-    }
+   Each identifier is the time its segment file was started, in
+   hexadecimal, so the names sort in the order they were written.
 
-    impl WriteCallbacks for Downlink<'_> {
-        fn send(&mut self, path: &Path) -> std::io::Result<()> {
-            std::fs::remove_file(path)?;   // a real one would queue it
-            *self.queued += 1;
-            Ok(())
-        }
-    }
+2. Read it back
+---------------
 
-    let mut queued = 0;
-    {
-        let mut log = LogWrite::new(
-            "/var/telemetry", "seg-", ".tcslog",
-            SEGMENT_FILE_HEADER_LEN + 65_536,
-            Format::VariableSimple,
-            Downlink { queued: &mut queued },
-        )?;
-        log.write_str("attitude nominal")?;
-    }
-    println!("{queued} file(s) queued");
+1. Save this as ``read-log.py``. It reads the log named on its command
+   line, ``demo-log`` unless another is given, and prints each record's
+   number, when it was written, and its text. The exceptions it catches
+   besides ``Eof`` are news about the log, not failures, and it reads on
+   after them::
 
-What each method is obliged to do is in `Callbacks: WriteCallbacks`_
-above: in particular ``send`` must leave no file at the path it was
-given.
+      import sys
 
-Handing the handler over, or lending it
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      import tcslog
 
-Passing the handler by value gives it to the writer, which lends it
-back through ``LogWrite::handler`` and ``LogWrite::handler_mut``.
-Passing ``&mut handler`` instead leaves it with the caller:
+      log_dir = sys.argv[1] if len(sys.argv) > 1 else "demo-log"
+      buf = bytearray(256)
+      with tcslog.LogRead(log_dir, "tlm-", ".seg") as log:
+          while True:
+              try:
+                  res = log.read(buf)
+              except tcslog.Eof:
+                  break
+              except tcslog.SessionEnd:
+                  print("-- end of session --")
+                  continue
+              except tcslog.ReadTruncated as e:
+                  print(f"-- {e.lost} segment file(s) lost --")
+                  continue
+              text = buf[:res.n].decode()
+              when = tcslog.format_timestamp(res.timestamp)
+              print(f"{res.record_count:3}  {when}  {text}")
 
-.. code-block:: rust
+2. Run it::
 
-    let mut downlink = Downlink { queued: 0 };
-    {
-        let mut log = LogWrite::new(
-            dir, "seg-", ".tcslog", size, Format::VariableSimple,
-            &mut downlink,
-        )?;
-        log.write_str("attitude nominal")?;
-    }
-    println!("{} file(s) queued", downlink.queued);
+      $ python3 read-log.py
+        1  2026-12-10T17:19:21.634536220Z  temp=21C
+        2  2026-12-10T17:19:21.634546763Z  temp=22C
+        3  2026-12-10T17:19:21.634552490Z  temp=23C
+      ...
+       10  2026-12-10T17:19:21.634637061Z  temp=30C
 
-That is usually what to do when the state matters after the log is
-closed. The writer's own drop flushes the segment file still open and
-hands it to ``send``, so a count kept inside a handler the writer owns
-cannot be read once that has happened, where a handler the caller still
-holds can.
+3. Run ``python3 write-log.py`` again, then ``python3 read-log.py``.
+   The second run of the writer was a second *session*, which numbers
+   its records from 1 again, and the reader says where it starts::
 
-``LogWrite`` is generic over the implementation, with ``()`` as the
-default type, so ``LogWrite`` named without a parameter is a writer with
-no callbacks.
+        9  2026-12-10T17:19:21.634632964Z  temp=29C
+       10  2026-12-10T17:19:21.634637061Z  temp=30C
+      -- end of session --
+        1  2026-12-10T17:19:21.735520039Z  temp=21C
+        2  2026-12-10T17:19:21.735529965Z  temp=22C
+
+3. Send the files away
+----------------------
+
+A vehicle doesn't keep its log: it sends each segment file home once
+the file is full, and takes it out of the log. The writer calls ``send``
+on its callbacks with each file it has filled, and with the last one
+when it is closed.
+
+1. Start again with an empty log: ``rm -r demo-log``.
+
+2. Save this as ``send-log.py``. Its ``send`` moves each file into
+   ``outbox``, standing in for a radio::
+
+      import os
+      import shutil
+
+      import tcslog
+
+
+      class Outbox(tcslog.WriteCallbacks):
+          """Moves each filled segment file into outbox/, ready to send."""
+
+          def send(self, path: str) -> None:
+              shutil.move(path, "outbox")
+              print("sent", os.path.basename(path))
+
+
+      os.makedirs("demo-log", exist_ok=True)
+      os.makedirs("outbox", exist_ok=True)
+      with tcslog.LogWrite("demo-log", "tlm-", ".seg",
+                           tcslog.segment_file_header_len() + 64,
+                           tcslog.Format.VARIABLE_TS_RC, Outbox()) as log:
+          for i in range(1, 11):
+              log.write_str(f"temp={20 + i}C")
+
+3. Run it::
+
+      $ python3 send-log.py
+      sent tlm-18ef-f418-5dfa-ffc7.seg
+      sent tlm-18ef-f418-5dfd-049b.seg
+      sent tlm-18ef-f418-5dfe-17e3.seg
+      sent tlm-18ef-f418-5e00-6a3f.seg
+      sent tlm-18ef-f418-5e01-650b.seg
+
+   ``demo-log`` is now empty, and ``outbox`` holds the five files. On
+   the ground, the files received are a log like any other:
+   ``python3 read-log.py outbox`` reads all ten records from them.
+
+4. Lose a file, and read what is left
+-------------------------------------
+
+1. Delete the second file, as if it never arrived::
+
+      rm outbox/tlm-18ef-f418-5dfd-049b.seg
+
+   (Use the second name ``ls outbox`` gives you.)
+
+2. Read the rest::
+
+      $ python3 read-log.py outbox
+        1  2026-12-10T17:19:21.837282727Z  temp=21C
+        2  2026-12-10T17:19:21.837293220Z  temp=22C
+      -- 1 segment file(s) lost --
+        6  2026-12-10T17:19:21.837545799Z  temp=26C
+        7  2026-12-10T17:19:21.837551962Z  temp=27C
+        8  2026-12-10T17:19:21.837556119Z  temp=28C
+        9  2026-12-10T17:19:21.837623148Z  temp=29C
+       10  2026-12-10T17:19:21.837627447Z  temp=30C
+
+   The reader found the gap, said how many files were missing, and went
+   on from the first whole record after it. Records 3 to 5 had bytes in
+   the lost file, so they are gone; the record numbers show which.
+   `Advantages when things go wrong`_ says what else a reader recovers
+   from.
+
+5. Read the log from C
+----------------------
+
+A log reads the same in every language. This C program reads the log
+``write-log.py`` writes.
+
+1. Run ``python3 write-log.py`` to have a log in ``demo-log`` again.
+
+2. Save this as ``read-log.c``::
+
+      /* Reads back the log write-log.py wrote, from C. */
+      #include <stdio.h>
+
+      #include "tcslogc.h"
+
+      int main(void)
+      {
+              struct TcslogRead *log;
+              TcslogStatus status = tcslog_read_open("demo-log", "tlm-",
+                                                     ".seg", &log);
+
+              if (status != TCSLOG_STATUS_OK) {
+                      fprintf(stderr, "can't open the log: %s\n",
+                              tcslog_status_str(status));
+                      return 1;
+              }
+              for (;;) {
+                      uint8_t buf[256];
+                      char when[TCSLOG_TIMESTAMP_STR_LEN + 1];
+                      struct TcslogReadResult res;
+
+                      status = tcslog_read_record(log, buf, sizeof buf, &res);
+                      if (status == TCSLOG_STATUS_EOF)
+                              break;
+                      if (status == TCSLOG_STATUS_SESSION_END) {
+                              printf("-- end of session --\n");
+                              continue;
+                      }
+                      if (status != TCSLOG_STATUS_OK) {
+                              printf("-- %s --\n", tcslog_status_str(status));
+                              continue;
+                      }
+                      tcslog_format_timestamp(res.timestamp, when,
+                                              sizeof when);
+                      printf("%3llu  %s  %.*s\n",
+                             (unsigned long long)res.record_count, when,
+                             (int)res.n, (const char *)buf);
+              }
+              tcslog_read_close(log);
+              return 0;
+      }
+
+3. Build it and run it::
+
+      $ cc -o read-log read-log.c $(pkg-config --cflags --libs tcslogc)
+      $ ./read-log
+        1  2026-12-10T17:19:41.263224003Z  temp=21C
+        2  2026-12-10T17:19:41.263234288Z  temp=22C
+      ...
+
+   The same file builds as C++, with ``c++ -x c++`` in place of ``cc``.
+   `Calling From C/C++`_ says more, and `The C++ interface`_ gives the
+   header's classes.
+
+6. Write and read a log from Rust
+---------------------------------
+
+1. Make a project, and add the crate::
+
+      cargo new first-log
+      cd first-log
+      cargo add tcslog@0.7
+
+2. Tell the build the machine's timer resolution, which a writer needs
+   and nothing guesses (`The timer resolution`_ says why); 1 nanosecond
+   is a fine start. Make ``.cargo/config.toml`` in the project,
+   holding::
+
+      [env]
+      TIMER_RESOLUTION = "1"
+
+3. Replace ``src/main.rs`` with::
+
+      use tcslog::{
+          Format, LogError, LogRead, LogWrite, SEGMENT_FILE_HEADER_LEN,
+      };
+
+      fn main() -> Result<(), LogError> {
+          std::fs::create_dir_all("demo-log")?;
+
+          // Write ten records, with segment files of 64 bytes of records each
+          let mut log = LogWrite::new(
+              "demo-log",
+              "tlm-",
+              ".seg",
+              SEGMENT_FILE_HEADER_LEN + 64,
+              Format::VariableTsRc,
+              (), // no callbacks: filled files stay in the log
+          )?;
+          for i in 1..=10 {
+              log.write_str(&format!("temp={}C", 20 + i))?;
+          }
+          drop(log); // flushes the last segment file
+
+          // Read them back
+          let mut log = LogRead::new("demo-log", "tlm-", ".seg")?;
+          let mut buf = [0u8; 256];
+          loop {
+              match log.read(&mut buf) {
+                  Ok(res) => {
+                      let payload = &buf[..res.n as usize];
+                      println!("{}", String::from_utf8_lossy(payload));
+                  }
+                  Err(LogError::Eof) => break,
+                  Err(LogError::SessionEnd) => println!("-- end of session --"),
+                  Err(LogError::ReadTruncated { lost, .. }) => {
+                      println!("-- {lost} segment file(s) lost --");
+                  }
+                  Err(e) => return Err(e),
+              }
+          }
+          Ok(())
+      }
+
+4. Run it::
+
+      $ cargo run -q
+      temp=21C
+      temp=22C
+      ...
+      temp=30C
+
+   `Functions`_ describes ``LogWrite`` and ``LogRead``, and `Callbacks
+   With a Context`_ how a Rust program hands its files over.
+
+7. Look at a log from the command line
+--------------------------------------
+
+``tcslog-dump``, in tcslog-tools, prints any log, whatever wrote it,
+without a program of your own. With tcslog-tools installed (`Inspecting
+a log: tcslog-tools`_)::
+
+    $ tcslog-dump demo-log tlm- .seg --text
+        temp=21C (8 bytes, ts=2026-12-10T17:19:41.263224003Z, rc=1)
+        ...
+
+Where to go next
+----------------
+
+* `Concepts`_ names the parts of a log, and `Record Formats`_ and
+  `Managing Storage Space`_ say how to choose a format and size a log.
+* `Running the sample`_ and the examples the ``tcslog-gen`` package
+  installs in ``/opt/tcs/share/examples/tcslog`` are complete programs
+  in Rust, C, C++ and Python.
+* If something didn't go as shown, see `Troubleshooting`_.
+
+Concepts
+========
+
+Segment file
+    One file of a log. It holds a header followed by records. At most
+    ``seg_size_max`` bytes, and exactly that many unless it is the last
+    one of a run.
+
+Log
+    A directory together with a prefix and a suffix. Every file in that
+    directory whose name begins with the prefix and ends with the suffix
+    is a segment file of that log. One directory can therefore hold
+    several unrelated logs, distinguished by their prefixes.
+
+Record
+    One unit of telemetry: a payload supplied by the caller, together
+    with whatever metadata the log's format adds. A record may be larger
+    than a segment file, in which case it continues into the next one.
+
+Session
+    Everything one ``LogWrite`` writes. Constructing a ``LogWrite``
+    starts a session, and so does the first write after ``clear()``. A
+    reader reports a boundary between one session and the next before
+    returning the records of the later one.
+
+    Sessions matter because a new one begins whenever writing was
+    interrupted -- deliberately, or by a fault. Record numbering restarts
+    with each session, so a reader that did not announce the boundary
+    would appear to hand back two records with the same number.
 
 Record Formats
 ==============
@@ -848,6 +1089,774 @@ pick up; tcspecial hands every ``.segsend`` file it finds to ``segsend``
 again as it starts. So a restart sends nothing twice from Tcslog's side
 and loses nothing on the disk, but the files waiting then still need room
 until they have gone.
+
+Callbacks With a Context
+========================
+
+Because ``WriteCallbacks`` is a trait, the callbacks reach whatever the
+implementation holds -- a radio handle, a queue of files awaiting a
+downlink pass, a counter. That is the usual reason to implement it on
+something other than a unit struct:
+
+.. code-block:: rust
+
+    use std::path::Path;
+    use tcslog::{Format, LogWrite, WriteCallbacks, SEGMENT_FILE_HEADER_LEN};
+
+    struct Downlink<'a> {
+        queued: &'a mut usize,
+    }
+
+    impl WriteCallbacks for Downlink<'_> {
+        fn send(&mut self, path: &Path) -> std::io::Result<()> {
+            std::fs::remove_file(path)?;   // a real one would queue it
+            *self.queued += 1;
+            Ok(())
+        }
+    }
+
+    let mut queued = 0;
+    {
+        let mut log = LogWrite::new(
+            "/var/telemetry", "seg-", ".tcslog",
+            SEGMENT_FILE_HEADER_LEN + 65_536,
+            Format::VariableSimple,
+            Downlink { queued: &mut queued },
+        )?;
+        log.write_str("attitude nominal")?;
+    }
+    println!("{queued} file(s) queued");
+
+What each method is obliged to do is in `Callbacks: WriteCallbacks`_:
+in particular ``send`` must leave no file at the path it was
+given.
+
+Handing the handler over, or lending it
+---------------------------------------
+
+Passing the handler by value gives it to the writer, which lends it
+back through ``LogWrite::handler`` and ``LogWrite::handler_mut``.
+Passing ``&mut handler`` instead leaves it with the caller:
+
+.. code-block:: rust
+
+    let mut downlink = Downlink { queued: 0 };
+    {
+        let mut log = LogWrite::new(
+            dir, "seg-", ".tcslog", size, Format::VariableSimple,
+            &mut downlink,
+        )?;
+        log.write_str("attitude nominal")?;
+    }
+    println!("{} file(s) queued", downlink.queued);
+
+That is usually what to do when the state matters after the log is
+closed. The writer's own drop flushes the segment file still open and
+hands it to ``send``, so a count kept inside a handler the writer owns
+cannot be read once that has happened, where a handler the caller still
+holds can.
+
+``LogWrite`` is generic over the implementation, with ``()`` as the
+default type, so ``LogWrite`` named without a parameter is a writer with
+no callbacks.
+
+Calling From C/C++
+==================
+
+The code producing telemetry on a flight system is often C or C++, and
+a library that code cannot call is one that does not get used where the
+data is. So a C or C++ program reaches the same two interfaces through
+``tcslogc``, a crate in this workspace that presents ``LogWrite`` and
+``LogRead`` as a C ABI. It is a separate crate because a C interface has
+to be built as a shared and a static library, which a crate cannot be
+only when asked, and because the unsafe code an ABI needs is then
+confined to it: the library itself contains none.
+
+Nothing about the log changes. A log written from C or C++ is read by
+a Rust or Python caller and the other way round, the stored format being
+the same one.
+
+Everything in this chapter applies to C and C++ alike, and for C++ the
+header has classes besides; see `The C++ interface`_. The header
+declares its functions inside ``extern "C"`` when compiled as C++, and
+gives its enums a fixed ``int32_t`` or ``uint32_t`` underlying type
+there, so a C++ program includes it, calls it, and links against it
+exactly as a C program does. ``make capi-test`` compiles the binding's
+smoke test once as C11 and once as C++11 and runs both, so a header
+that only one of the two compilers accepted would fail the tests.
+
+The library's version
+---------------------
+
+The shared library's soname is ``libtcslogc.so.1``. The ``1`` is the
+ABI's version, not the package's: it is the whole number in
+``tcslogc/abi-version``, from which ``tcslogc/build.rs`` sets the
+soname and the Makefile the installed names, so the two cannot
+disagree. It is bumped only when the ABI changes incompatibly -- when a
+function's signature or behaviour changes incompatibly, or a function is
+removed, or a struct or enum the header exposes changes its layout or
+its values -- and then a program built against the old ABI is refused
+by the loader rather than started against the new one. Adding a
+function, or a status after the last, changes nothing a built program
+relies on and does not bump it. In this repository the libraries cargo builds
+keep the crate's name, ``libtcslogc``, which is what the tests and
+examples here link; only an install renames them.
+
+``TIMER_RESOLUTION`` is a build-time value of the Rust library, so it is
+fixed when the library is built and a C caller cannot supply it. See
+`The timer resolution`_; a library built without it
+reports ``TCSLOG_STATUS_TIMER_RESOLUTION_ZERO`` when a writer is opened.
+
+How the interface is shaped
+---------------------------
+
+Every function returns a ``TcslogStatus``, and everything the caller
+wants back is written through a pointer argument. That is what lets a C
+caller check an outcome without ambiguity: no status can be confused
+with data, and no out-parameter has to double as an error signal.
+
+``TCSLOG_STATUS_OK`` is zero and every other code is positive, so ``if
+(status)`` reads as "something happened". The first five are not
+failures at all -- they are what the library reports about the telemetry
+itself, and a caller carries on after each. The full list, and which
+``LogError`` each failure corresponds to, is in
+``docs/design.rst``; ``tcslog_status_str`` gives a short
+description of any of them at runtime.
+
+The numbers are ABI. Once a program has been compiled against the
+header they are fixed, so a code's value never changes and a new one is
+only ever added after the last.
+
+Handles are opaque. ``tcslog_write_open`` and ``tcslog_read_open``
+produce one, leaving it null if they fail, and ``tcslog_write_close``
+and ``tcslog_read_close`` release one. Both closers accept null, as
+``free`` does, and a handle must not be used after being closed.
+
+Three functions need no handle, being what a caller wants before it has
+one. None can fail, so each returns its answer directly rather than a
+status::
+
+    uint32_t    tcslog_segment_file_header_len(void);
+    void        tcslog_format_version(uint32_t *major, uint32_t *minor,
+                                      uint32_t *patch);
+    const char *tcslog_status_str(TcslogStatus status);
+
+Three more render and parse the text forms a log uses, into a buffer
+the caller supplies::
+
+    TcslogStatus tcslog_seg_id_format(uint64_t id, char *buf, size_t cap);
+    TcslogStatus tcslog_seg_id_parse(const char *text, uint64_t *out);
+    TcslogStatus tcslog_format_timestamp(uint64_t ts, char *buf, size_t cap);
+
+``tcslog_seg_id_format`` renders an identifier as it appears in a
+segment file's name, which is ``SegId``'s ``Display``, and
+``tcslog_seg_id_parse`` is ``SegId::parse``. ``tcslog_format_timestamp``
+renders a record's timestamp as ``format_timestamp`` does. Each
+rendering has a fixed length, ``TCSLOG_SEG_ID_STR_LEN`` and
+``TCSLOG_TIMESTAMP_STR_LEN``, and a buffer must hold that and a NUL; a
+shorter one is refused with ``TCSLOG_STATUS_BUFFER_TOO_SMALL`` and left
+untouched.
+
+``tcslog_segment_file_header_len`` is the C route to
+``SEGMENT_FILE_HEADER_LEN``, which ``seg_size_max`` is given relative
+to, so a caller wanting a particular amount of telemetry per file adds
+the two rather than hard-coding a length this build might not agree
+with. ``tcslog_format_version`` is the route to the three version
+constants; any of its pointers may be null for a caller wanting only
+some of them. ``tcslog_status_str`` renders a status as a static string
+that never needs freeing, and gives one even for a value it does not
+recognize, so a program compiled against an older header still prints
+something.
+
+Writing
+-------
+
+``tcslog_write_open(dir, prefix, suffix, seg_size_max, format_tag, fixed_len, cb, out)``
+    Begins writing, as ``LogWrite::new`` does and with the same
+    arguments, except that the format is an integer tag --
+    ``TCSLOG_FORMAT_FIXED``, ``TCSLOG_FORMAT_VARIABLE_SIMPLE``, or
+    ``TCSLOG_FORMAT_VARIABLE_TS_RC`` -- and ``fixed_len`` carries the
+    record length, which is read only for the first of those. A tag
+    outside the three is refused with
+    ``TCSLOG_STATUS_INVALID_FORMAT``. ``cb`` is this writer's callbacks
+    and the context to hand them, and may be null for none; see
+    `Callbacks from C/C++`_.
+
+``tcslog_write_record(h, data, len, written)``
+    Writes one record of ``len`` bytes. ``written``, when it is not
+    null, is left holding what the record occupied in the log, its data
+    header included. A ``len`` of zero is allowed and ``data`` may then
+    be null.
+
+``tcslog_write_flush(h)``
+    Flushes the segment file being written, and reports a failure to do
+    so.
+
+``tcslog_write_clear(h)``
+    Removes every segment file of this log.
+
+``tcslog_write_timer_resolution(h, out)``
+    Writes the resolution in force, which is the build-time value unless
+    the writer found it too small and widened it.
+
+``tcslog_write_session_id(h, out)``, ``tcslog_write_current_segment_id(h, out)``
+    Write the identifier of the session being written and of the
+    segment file being written, as ``LogWrite::session_id`` and
+    ``LogWrite::current_segment_id`` return them.
+
+``tcslog_write_last_meta(h, out)``
+    Fills a ``TcslogRecordMeta`` -- ``meta``, ``timestamp`` and
+    ``record_count`` -- with the metadata minted for the last record
+    written, as ``LogWrite::last_meta`` returns it.
+
+``tcslog_write_close(h)``
+    Closes the writer. The segment file being written is flushed and, if
+    it holds any records, handed to ``send`` -- so the records written
+    last are not stranded in a file the caller was never told about.
+    That file is short, unlike every other file ``send`` is given.
+
+    A close cannot report a failure, so an error from that flush or from
+    ``send`` is discarded. A caller that needs to know the last records
+    reached storage calls ``tcslog_write_flush`` first, which does
+    report.
+
+Reading
+-------
+
+``tcslog_read_open(dir, prefix, suffix, out)``
+    Begins reading, as ``LogRead::new`` does.
+
+``tcslog_read_record(h, buf, cap, result)``
+    Reads the next record into ``buf``. ``result`` is filled whatever
+    the status, so its fields can be read without checking first, and
+    holds:
+
+    ``n``
+        Payload bytes placed in the buffer, which are real telemetry
+        whichever status came with them: the whole record on
+        ``TCSLOG_STATUS_OK``, the bytes recovered of a record cut short on
+        ``TCSLOG_STATUS_READ_TRUNCATED``, and the front of a record too
+        large for the buffer on ``TCSLOG_STATUS_READ_OVERFLOW``.
+
+    ``meta``, ``timestamp``, ``record_count``
+        Which of the three metadata shapes the record had, and, for
+        ``TCSLOG_META_VARIABLE_TS_RC``, the time it was written and its
+        position in the session. The latter two are zero for the other
+        shapes. They are filled whenever ``n`` is, so the front of a
+        record that came with ``TCSLOG_STATUS_READ_TRUNCATED`` or
+        ``TCSLOG_STATUS_READ_OVERFLOW`` is described as a whole one
+        would be; a record whose data header was lost reports
+        ``TCSLOG_META_VARIABLE_SIMPLE``.
+
+    ``lost``
+        Segment files found missing, on
+        ``TCSLOG_STATUS_READ_TRUNCATED``. Zero where a record was cut
+        short with no file missing at all.
+
+``tcslog_read_segments_opened(h, out)``
+    Writes the number of segment files this reader has opened.
+
+``tcslog_read_last_meta(h, out)``
+    Fills a ``TcslogRecordMeta`` with the metadata of the record most
+    recently decoded, as ``LogRead::last_meta`` returns it.
+
+``tcslog_read_current_header(h, out, present)``
+    Fills a ``TcslogSegmentHeader`` with the header of the segment file
+    now open and sets ``*present`` to 1, or sets ``*present`` to 0 when
+    none is open, as ``LogRead::current_header`` returns ``None``.
+
+``tcslog_read_collect_opened_headers(h, enable)``
+    Turns header retention on, for non-zero ``enable``, or off, as
+    ``LogRead::collect_opened_headers`` does.
+
+``tcslog_read_take_opened_headers(h, out, cap, n)``
+    Moves up to ``cap`` of the retained headers, oldest first, into the
+    array at ``out`` and writes how many to ``*n``. Those that did not
+    fit stay retained, so a caller drains them by calling until ``*n``
+    comes back less than ``cap``. This is
+    ``LogRead::take_opened_headers_into``, which allocates nothing,
+    rather than ``take_opened_headers``, which returns a ``Vec``.
+
+``tcslog_read_close(h)``
+    Releases the reader.
+
+The rule is the Rust one: read again until ``TCSLOG_STATUS_EOF``.
+Everything else is news about the telemetry rather than a failure of the
+reader, and `What a caller should do with each outcome`_ applies
+unchanged -- including what it says about
+``TCSLOG_STATUS_READ_OVERFLOW``, which is worth repeating because it is
+the one code whose name invites the wrong reading. The buffer holds the
+front of the record and the rest of it is gone, skipped rather than
+kept; reading again returns the record after it, not another attempt at
+this one. A buffer that overflowed once is too small for the log, and
+the remedy is a bigger buffer next time rather than a retry now.
+
+Callbacks from C/C++
+--------------------
+
+A writer is given its callbacks when it is opened, in a
+``TcslogCallbacks`` that also carries the context they are handed back::
+
+    typedef struct {
+            int (*send)(void *ctx, const char *path);
+            int (*record_complete)(void *ctx, int fd);
+            void (*timer_resolution_adjusted)(void *ctx,
+                                              uint64_t resolution_ns);
+            void *ctx;
+    } TcslogCallbacks;
+
+    struct downlink { const char *dir; int queued; };
+
+    static int on_send(void *ctx, const char *path) {
+            struct downlink *d = (struct downlink *)ctx;  /* cast for C++ */
+            /* must leave nothing at `path` */
+            d->queued++;
+            return 0;
+    }
+
+    struct downlink d = { "/var/downlinked", 0 };
+    TcslogCallbacks cb = { on_send, NULL, NULL, &d };
+    tcslog_write_open(dir, "seg-", ".tcslog", seg_size_max,
+                      TCSLOG_FORMAT_VARIABLE_SIMPLE, 0, &cb, &w);
+
+Any of the three pointers may be null, which is that callback unset, and
+``cb`` itself may be null for none at all. ``ctx`` is never examined: it
+may be null, a pointer to anything, or an integer cast to a pointer.
+
+The structure is copied, so it need not outlive the call -- overwriting
+it afterwards does not reach the writer. The ``ctx`` it holds is used
+until the writer is closed and the library does not own it, so that must
+outlive the writer.
+
+Each writer has its own, so two logs in one process can have different
+callbacks and different contexts. This is ``WriteCallbacks`` on the Rust
+side, which the binding implements once and aims at whichever C or C++
+functions a writer was opened with. A C++ callback is an ordinary
+function, or a lambda with no captures, since the pointer must be a
+plain function pointer; state a C++ caller would capture goes in
+``ctx`` instead.
+
+``send`` and ``record_complete`` return an ``int``: zero for success,
+and anything else makes the write that triggered the callback report
+``TCSLOG_STATUS_IO_ERROR``. That is the right answer for a ``send`` that
+could not take a file -- the storage bound the log was given has stopped
+holding, and the caller needs to know. ``record_complete`` is handed a
+descriptor the library still owns, so it must not close it. That is on
+Unix; elsewhere a file is a handle rather than a descriptor and does not
+fit the ``int``, so ``record_complete`` is handed -1 and learns only that
+a record ended.
+
+What ``send`` has to do is what it has to do in Rust: when it returns
+there must be no file at the path it was given and none matching the
+log's naming pattern. See `Callbacks: WriteCallbacks`_.
+
+The C++ interface
+-----------------
+
+A C++ program may call the C functions above directly, and everything in
+this chapter applies to it. The same header, ``tcslogc.h``, has the
+alternative, which only C++ sees: the same interface in classes named as
+in Rust, which close their handles themselves.
+
+.. code-block:: c++
+
+    #include "tcslogc.h"
+
+    struct Downlink : tcslog::WriteCallbacks {
+            int queued = 0;
+            int send(const char *path) {
+                    /* must leave nothing at `path` */
+                    queued++;
+                    return 0;
+            }
+    };
+
+    Downlink handler;
+    tcslog::LogWrite w;
+    if (w.open(dir, "seg-", ".tcslog", seg_size_max,
+               tcslog::Format::variable_ts_rc(),
+               &handler) == TCSLOG_STATUS_OK) {
+            w.write_str("attitude nominal");
+    }   /* w closes when it goes out of scope */
+
+    tcslog::LogRead r;
+    r.open(dir, "seg-", ".tcslog");
+    char buf[256];
+    tcslog::ReadResult res;
+    while (r.read(buf, sizeof buf, res) != TCSLOG_STATUS_EOF) {
+            /* as in C: carry on past SESSION_END, READ_TRUNCATED,
+             * READ_OVERFLOW */
+    }
+
+``LogWrite`` and ``LogRead`` are closed until ``open`` succeeds, are
+closed by ``close`` or when destroyed, and can be moved but not copied,
+so each handle is closed exactly once. Every method returns the C
+``Status``, as the functions do, and its name is the Rust method's:
+``write``, ``write_str``, ``flush``, ``clear``, ``timer_resolution``,
+``session_id``, ``current_segment_id``, ``last_meta``, ``read``,
+``read_str``, ``segments_opened``, ``current_header``,
+``collect_opened_headers`` and ``take_opened_headers_into``. Values come
+back through reference parameters. ``Format::fixed(n)``,
+``Format::variable_simple()`` and ``Format::variable_ts_rc()`` are the
+three formats.
+
+A writer's callbacks are the methods of a class derived from
+``tcslog::WriteCallbacks``, with the signatures shown there. They are
+not virtual: ``open`` sees the handler's own type and installs only the
+methods that type defines itself, so one left alone is a null pointer to
+the library and costs nothing per record. The handler is the context,
+and must outlive the writer.
+
+The header is C++11 and needs neither exceptions nor RTTI: nothing in it
+throws, and it builds with ``-fno-exceptions -fno-rtti``. It allocates
+nothing either. ``make capi-test`` runs ``tcslogc/examples/wrapper.cpp``,
+which is built with those flags and replaces the global ``operator new``
+with one that counts, and checks that the count stays at zero.
+
+Allocation in the C/C++ binding
+-------------------------------
+
+Writing, reading, flushing, and the queries allocate nothing, as in the
+library: a record is read into the caller's buffer, and the path handed
+to ``send`` is built in a buffer the writer reserved when it was opened.
+What allocates is confined to calls a caller makes once, or asks for
+explicitly:
+
+- ``tcslog_write_open`` and ``tcslog_read_open`` allocate the handle,
+  and the library allocates the buffers it then reuses and the
+  directory listing it opens from. This is unavoidable: the handle is
+  opaque, and its size depends on the Rust standard library the binding
+  was built with, so a C/C++ caller could not reserve storage for it.
+  The matching close frees it.
+- ``tcslog_write_clear`` enumerates the directory, which no platform
+  offers without allocating.
+- An I/O error the operating system reports may carry an allocated
+  description, which is freed before the call returns. A callback's
+  failure does not allocate.
+
+``make capi-memcheck`` runs the smoke test, as C and as C++, under the
+address sanitizer, which checks that every handle opened is freed.
+
+Panics do not cross the boundary
+--------------------------------
+
+Letting a panic unwind out of a C or C++ function is undefined behaviour, so
+every function catches one and reports ``TCSLOG_STATUS_PANIC`` instead.
+A caller that sees it should treat the handle as unusable: the panic
+happened part way through an operation and the binding cannot say how
+far.
+
+A complete program
+------------------
+
+Writing a log and reading it back:
+
+.. code-block:: c
+
+    #include <stdio.h>
+    #include <string.h>
+    #include "tcslogc.h"
+
+    /* Handed each filled segment file, and the one still open when the
+     * writer is closed. A real one must leave no file at the path it is
+     * given, as the Callbacks from C section above says; this program
+     * reads the log back below, so it reports what it was handed and
+     * leaves the file where it is. */
+    static int on_send(void *ctx, const char *path) {
+            (void)ctx;
+            printf("send: handed %s\n", path);
+            return 0;
+    }
+
+    /* Nothing to do: not flushing trades a window in which a reset
+     * loses the last record for the throughput of not flushing. */
+    static int on_record_complete(void *ctx, int fd) {
+            (void)ctx;
+            (void)fd;
+            return 0;
+    }
+
+    static void on_timer_resolution_adjusted(void *ctx, uint64_t ns) {
+            (void)ctx;
+            (void)ns;
+    }
+
+    int main(void) {
+            /* Copied by the open below, so it may live on this stack. The
+             * `ctx` is null here because none of the three needs one. */
+            TcslogCallbacks cb = {
+                    on_send,
+                    on_record_complete,
+                    on_timer_resolution_adjusted,
+                    NULL,
+            };
+
+            TcslogWrite *w = NULL;
+            TcslogStatus s = tcslog_write_open(
+                    "/var/telemetry", "seg-", ".tcslog",
+                    tcslog_segment_file_header_len() + 1024,
+                    TCSLOG_FORMAT_VARIABLE_TS_RC, 0, &cb, &w);
+            if (s != TCSLOG_STATUS_OK) {
+                    fprintf(stderr, "open: %s\n", tcslog_status_str(s));
+                    return 1;
+            }
+
+            const char *msg = "attitude nominal";
+            s = tcslog_write_record(w, (const uint8_t *)msg, strlen(msg), NULL);
+            if (s != TCSLOG_STATUS_OK) {
+                    fprintf(stderr, "write: %s\n", tcslog_status_str(s));
+                    tcslog_write_close(w);
+                    return 1;
+            }
+            tcslog_write_close(w);
+
+            TcslogRead *r = NULL;
+            s = tcslog_read_open("/var/telemetry", "seg-", ".tcslog", &r);
+            if (s != TCSLOG_STATUS_OK) {
+                    fprintf(stderr, "open for reading: %s\n",
+                            tcslog_status_str(s));
+                    return 1;
+            }
+
+            for (;;) {
+                    unsigned char buf[4096];
+                    TcslogReadResult result;
+                    s = tcslog_read_record(r, buf, sizeof buf, &result);
+                    if (s == TCSLOG_STATUS_EOF) {
+                            break;
+                    }
+                    if (s == TCSLOG_STATUS_OK) {
+                            printf("#%lu %.*s\n",
+                                   (unsigned long)result.record_count,
+                                   (int)result.n, buf);
+                    } else if (s == TCSLOG_STATUS_READ_TRUNCATED) {
+                            printf("lost %lu file(s); %u byte(s) recovered\n",
+                                   (unsigned long)result.lost, result.n);
+                    } else if (s != TCSLOG_STATUS_SESSION_END) {
+                            fprintf(stderr, "read: %s\n", tcslog_status_str(s));
+                            tcslog_read_close(r);
+                            return 1;
+                    }
+            }
+            tcslog_read_close(r);
+            return 0;
+    }
+
+A longer one, with a ``send`` callback that takes each filled segment
+file out of the log the way a vehicle would, is
+``tcslogc/examples/downlink.c`` in the repository.
+``bin/run-capi-example`` builds it as C and runs it against a temporary
+directory, and ``bin/run-capi-example --cxx`` builds the same file as
+C++. Both it and the program above are written in the common subset of
+C and C++, which costs only an explicit cast from ``void *``.
+
+Calling From Python 3
+=====================
+
+A Python 3 program reaches the same two interfaces through the
+``tcslog`` package in ``tcslog-py``. It is pure Python over ``ctypes``,
+calling the very functions of the C ABI a C or C++ program calls, so it
+needs nothing compiled beyond that library and has no dependencies
+outside the standard library. A log written from Python is read from
+Rust or C/C++, and the other way round.
+
+How the package finds the library
+---------------------------------
+
+The package finds the library by looking, in order, at the
+``TCSLOG_LIB`` environment variable, which names the file; beside the
+package; as ``libtcslogc.so.1`` in the ``lib`` directory of the tree the
+package was installed into, three directories up from it; on the system
+loader's search path, which ``LD_LIBRARY_PATH`` extends; and in
+``target/release`` then ``target/debug`` of the repository the package
+sits in. So an installed package needs neither variable.
+
+How the Python interface is shaped
+----------------------------------
+
+The names are the Rust crate's, with Python's conventions where the two
+differ:
+
+==============================  ======================================  ==================================
+Rust                            C/C++                                   Python 3
+==============================  ======================================  ==================================
+``LogWrite::new(...)``          ``tcslog_write_open``                   ``LogWrite(...)``
+``LogWrite::write``             ``tcslog_write_record``                 ``LogWrite.write``
+``LogWrite::write_str``         ``tcslog_write_record``                 ``LogWrite.write_str``
+``LogWrite::flush``             ``tcslog_write_flush``                  ``LogWrite.flush``
+``LogWrite::clear``             ``tcslog_write_clear``                  ``LogWrite.clear``
+``LogWrite::timer_resolution``  ``tcslog_write_timer_resolution``       ``LogWrite.timer_resolution``
+dropping a ``LogWrite``         ``tcslog_write_close``                  ``LogWrite.close``, or ``with``
+``LogRead::new(...)``           ``tcslog_read_open``                    ``LogRead(...)``
+``LogRead::read``               ``tcslog_read_record``                  ``LogRead.read``
+``LogRead::read_str``           ``tcslog_read_record``                  ``LogRead.read_str``
+``LogRead::iter``               --                                      ``LogRead.iter``, or ``for``
+``LogRead::segments_opened``    ``tcslog_read_segments_opened``         ``LogRead.segments_opened``
+``LogWrite::session_id``        ``tcslog_write_session_id``             ``LogWrite.session_id``
+``current_segment_id``          ``tcslog_write_current_segment_id``     ``LogWrite.current_segment_id``
+``LogWrite::last_meta``         ``tcslog_write_last_meta``              ``LogWrite.last_meta``
+``LogRead::last_meta``          ``tcslog_read_last_meta``               ``LogRead.last_meta``
+``LogRead::current_header``     ``tcslog_read_current_header``          ``LogRead.current_header``
+``collect_opened_headers``      ``tcslog_read_collect_opened_headers``  ``LogRead.collect_opened_headers``
+``take_opened_headers``         --                                      ``LogRead.take_opened_headers``
+``take_opened_headers_into``    ``tcslog_read_take_opened_headers``     --
+``SegmentHeader``               ``TcslogSegmentHeader``                 ``SegmentHeader``
+``SegId`` and ``SegId::parse``  ``tcslog_seg_id_format``, ``_parse``    ``SegId``, ``SegId.parse``
+``format_timestamp``            ``tcslog_format_timestamp``             ``format_timestamp``
+``Meta`` from ``last_meta``     ``TcslogRecordMeta``                    ``RecordMeta``
+dropping a ``LogRead``          ``tcslog_read_close``                   ``LogRead.close``, or ``with``
+``WriteCallbacks``              ``TcslogCallbacks``                     ``WriteCallbacks``
+``Format::Fixed(n)``            ``TCSLOG_FORMAT_FIXED``, ``n``          ``Format.fixed(n)``
+``Format::VariableSimple``      ``TCSLOG_FORMAT_VARIABLE_SIMPLE``       ``Format.VARIABLE_SIMPLE``
+``Format::VariableTsRc``        ``TCSLOG_FORMAT_VARIABLE_TS_RC``        ``Format.VARIABLE_TS_RC``
+``Meta``                        ``TcslogMeta``                          ``Meta``
+``ReadResult``                  ``TcslogReadResult``                    ``ReadResult``
+``Record``                      --                                      ``Record``
+``LogError::Eof`` and the rest  ``TCSLOG_STATUS_EOF`` and the rest      ``Eof`` and the rest
+``SEGMENT_FILE_HEADER_LEN``     ``tcslog_segment_file_header_len``      ``segment_file_header_len()``
+``VERSION_*``                   ``tcslog_format_version``               ``format_version()``
+==============================  ======================================  ==================================
+
+The table is the whole of the reading and writing interface, and the
+three columns cover the same ground. What is Rust's alone is what only
+a Rust caller could use: ``LogWrite::handler`` and ``handler_mut``,
+which Python offers as the ``handler`` property and C/C++ has no need
+of, holding its own ``ctx``; ``SegmentHeader``'s encoding to and from
+bytes, and ``SeqId``, which are for tools that take segment files apart;
+and ``record_trailer``, the support binaries' output format. C/C++ has
+``take_opened_headers_into`` rather than ``take_opened_headers``, so
+that it allocates nothing, and Python the other way round, there being
+no list it could fill without making one.
+
+Failures are exceptions, one class for each ``LogError`` variant and
+each ``TcslogStatus``, all subclasses of ``tcslog.LogError`` and named
+after the Rust variant: ``Eof``, ``SessionEnd``, ``ReadTruncated``,
+``ReadOverflow``, ``IoError``, and so on, each with a ``status``
+attribute giving its C value. As in Rust, ``Eof`` ends a read loop, and
+``SessionEnd``, ``ReadTruncated`` and ``ReadOverflow`` are news about
+the telemetry that a caller reads past; `What a caller should do with
+each outcome`_ applies unchanged. ``ReadTruncated`` carries ``n`` and
+``lost``, and ``ReadOverflow`` carries ``n``, the bytes that reached the
+buffer; both carry ``result``, a ``ReadResult`` describing them.
+
+``LogRead.read`` takes a writable buffer the caller owns, such as a
+``bytearray``, and returns a ``ReadResult`` -- ``n``, ``meta``,
+``timestamp``, and ``record_count`` -- whose ``n`` bytes at the front
+of the buffer are the record. ``LogWrite.write`` takes any bytes-like
+object and returns the bytes the record occupied, its data header
+included.
+
+Callbacks from Python
+---------------------
+
+A writer's callbacks are the methods of a ``tcslog.WriteCallbacks``
+subclass, passed as the last argument when it is opened::
+
+    class Downlink(tcslog.WriteCallbacks):
+        def __init__(self, dest):
+            self.dest, self.queued = dest, 0
+
+        def send(self, path):
+            # must leave nothing at `path`
+            os.rename(path, os.path.join(self.dest, os.path.basename(path)))
+            self.queued += 1
+
+    w = tcslog.LogWrite(
+        dir,
+        "seg-",
+        ".tcslog",
+        seg_size_max,
+        tcslog.Format.VARIABLE_SIMPLE,
+        Downlink("/var/downlinked"),
+    )
+
+The object itself is the context, so two writers with two handler
+objects keep their state apart, as ``ctx`` does in C/C++. Only the
+methods a subclass overrides are installed; one left alone is a null
+pointer to the library and costs nothing per record.
+
+``send`` and ``record_complete`` report failure by raising. The write
+that triggered the callback then raises ``tcslog.IoError``, with the
+callback's exception as its ``__cause__``. ``record_complete`` is
+handed the descriptor of a file the library still owns, as in C/C++,
+and must not close it.
+
+Allocation in Python
+--------------------
+
+The library underneath allocates nothing to write or read a record,
+and the package keeps to that as far as Python allows. ``LogRead.read``
+places the record in the caller's buffer rather than returning a new
+``bytes``. Each handle keeps the out-parameters it hands to C for its
+whole life. The ``ctypes`` view of a caller's buffer is made the first
+time that buffer is passed and kept until a different one is, so
+reading into, or writing from, the same buffer again makes no new view;
+while a handle holds the view the buffer cannot be resized, which is
+what keeps the address C was given valid, and closing the handle
+releases it. ``bytes`` passed to ``LogWrite.write`` go to C in place.
+
+What remains cannot be avoided in Python:
+
+- Every value a call returns is a Python object: the ``ReadResult`` a
+  read returns, the integers in it, and the integer a write returns.
+- Every exception is an object, so each ``Eof``, ``SessionEnd``,
+  ``ReadTruncated`` or ``ReadOverflow`` allocates one. These arrive once
+  per session, loss, or log, not once per record.
+- A read-only buffer other than ``bytes``, such as a ``memoryview`` of
+  one, is copied before a write, since C must be given a stable address
+  and ``ctypes`` can take one only from ``bytes`` or a writable buffer.
+- Calling a ``WriteCallbacks`` method makes the Python objects its
+  arguments need; the path ``send`` is given is a ``str``.
+- Opening a handle allocates it, as in C/C++ and Rust, together with a
+  ``ctypes`` callback object for each method the handler overrides.
+- ``LogRead.iter`` allocates a ``bytes`` per record and a 64 KiB buffer
+  per iterator, as ``LogRead::iter`` does in Rust.
+
+A complete Python program
+-------------------------
+
+Writing a log and reading it back:
+
+.. code-block:: python
+
+    import tempfile
+    import tcslog
+
+    class Counting(tcslog.WriteCallbacks):
+        # A real send must leave no file at the path it is given; this
+        # program reads the log back below, so it only counts.
+        def __init__(self):
+            self.sent = 0
+
+        def send(self, path):
+            self.sent += 1
+
+    log_dir = tempfile.mkdtemp()
+    seg_size_max = tcslog.segment_file_header_len() + 4096
+
+    with tcslog.LogWrite(log_dir, "seg-", ".tcslog", seg_size_max,
+                         tcslog.Format.VARIABLE_TS_RC, Counting()) as w:
+        for msg in ("attitude nominal", "battery 71 percent"):
+            w.write_str(msg)
+        w.flush()
+
+    buf = bytearray(256)        # allocated once, reused for every read
+    with tcslog.LogRead(log_dir, "seg-", ".tcslog") as r:
+        while True:
+            try:
+                res = r.read(buf)
+            except tcslog.Eof:
+                break
+            except (tcslog.SessionEnd, tcslog.ReadTruncated,
+                    tcslog.ReadOverflow):
+                continue
+            print(res.record_count, buf[:res.n].decode())
+
+A longer one, the counterpart of ``downlink.c``, is
+``tcslog-py/examples/downlink.py``; ``bin/run-python-example`` runs it
+against a temporary directory. ``make python-test`` runs the package's
+tests, which drive it through the scenarios the C/C++ smoke test
+drives the binding through.
 
 Functions
 =========
@@ -1422,885 +2431,146 @@ Results and errors
         The segment file was written by a version of the stored format
         this build cannot read.
 
-Calling From C/C++
-==================
+What a caller should do with each outcome
+=========================================
 
-The code producing telemetry on a flight system is often C or C++, and
-a library that code cannot call is one that does not get used where the
-data is. So a C or C++ program reaches the same two interfaces through
-``tcslogc``, a crate in this workspace that presents ``LogWrite`` and
-``LogRead`` as a C ABI. It is a separate crate because a C interface has
-to be built as a shared and a static library, which a crate cannot be
-only when asked, and because the unsafe code an ABI needs is then
-confined to it: the library itself contains none.
+Reading a log produces one of six outcomes. What each asks of a caller
+follows; that the reader is always fit to continue is the subject of
+`Progress is guaranteed`_.
 
-Nothing about the log changes. A log written from C or C++ is read by
-a Rust or Python caller and the other way round, the stored format being
-the same one.
+``Ok``
+    A whole record. Use ``n`` bytes of the buffer.
 
-Everything in this chapter applies to C and C++ alike, and for C++ the
-header has classes besides; see `The C++ interface`_. The header
-declares its functions inside ``extern "C"`` when compiled as C++, and
-gives its enums a fixed ``int32_t`` or ``uint32_t`` underlying type
-there, so a C++ program includes it, calls it, and links against it
-exactly as a C program does. ``make capi-test`` compiles the binding's
-smoke test once as C11 and once as C++11 and runs both, so a header
-that only one of the two compilers accepted would fail the tests.
+``SessionEnd``
+    Writing was interrupted here, deliberately or by a fault. Record
+    numbering restarts after this point, so anything downstream counting
+    records should be told. Read again for the next session's first
+    record.
 
-Installing
-----------
+``ReadTruncated``
+    Telemetry was lost. ``lost`` files are missing, or the damage was
+    inside a file that survived if it is zero. The first ``n`` bytes of
+    the buffer are real telemetry from the record that was cut short and
+    may be used, marked so they cannot be mistaken for a whole record.
+    Read again; the reader recovers.
 
-Everything installs under ``/opt/tcs``, the tree the TCS packages share,
-which is FHS 3.0's ``/opt/<package>``, in two packages, since a package
-with operational code holds nothing else. ``tcslog``, the operational
-code, installs:
+``ReadOverflow``
+    The record did not fit. The first ``n`` bytes of the buffer are the
+    front of it; the rest is gone. If this happens, the buffer is too
+    small for this log. Read again for the next record.
 
-==============================================  =============================
-``include/tcslogc.h``                            the header, for C and C++
-``lib/libtcslogc.so.1``                         the shared library, with
-                                                ``libtcslogc.so`` linked to it
-``lib/libtcslogc.a``                            the static library
-``lib/pkgconfig/tcslogc.pc``                    its pkg-config file
-``lib/python3/site-packages/tcslog/``           the Python 3 package
-``share/doc/tcslog/``                           this manual, the design,
-                                                README, licences, changelog
-==============================================  =============================
+``Eof``
+    The log is finished.
 
-``tcslog-gen``, a verification tool, with the examples, installs:
+``IoError``
+    The storage itself failed. Read again: the reader gives up the file
+    it was on and resynchronizes. Persistent errors from every file mean
+    the storage, not the log, needs attention.
 
-==============================================  =============================
-``bin/tcslog-gen``                              writes test logs
-``sbin/tcslog-gen-links``                       links it into
-                                                ``/usr/local/bin``
-``share/doc/tcslog-gen/``                       licences and notices
-``share/examples/tcslog/``                      the examples
-==============================================  =============================
+Taken together, these reduce to one rule: read again until ``Eof``. Every
+other outcome is news about the telemetry -- a session boundary, a loss, a
+buffer too small, a bad sector -- and none of them is a reason to stop
+reading or to do anything to the reader first. A caller can write one loop
+that reads until the log is finished and treats everything else as an
+annotation on the records it got.
 
-The shared library's soname is ``libtcslogc.so.1``. The ``1`` is the
-ABI's version, not the package's: it is the whole number in
-``tcslogc/abi-version``, from which ``tcslogc/build.rs`` sets the
-soname and the Makefile the installed names, so the two cannot
-disagree. It is bumped only when the ABI changes incompatibly -- when a
-function's signature or behaviour changes incompatibly, or a function is
-removed, or a struct or enum the header exposes changes its layout or
-its values -- and then a program built against the old ABI is refused
-by the loader rather than started against the new one. Adding a
-function, or a status after the last, changes nothing a built program
-relies on and does not bump it. In this repository the libraries cargo builds
-keep the crate's name, ``libtcslogc``, which is what the tests and
-examples here link; only an install renames them.
+Limitations
+===========
 
-Installing and packaging use tcs-helpers
-(https://github.com/vomlehn/tcs-helpers), the packaging scripts and make
-rules the TCS projects share, from a checkout of it beside this one: clone
-it there first, with ``git clone https://github.com/vomlehn/tcs-helpers.git
-../tcs-helpers``. It is used where it is, never installed, and
-``TCS_HELPERS=<path>`` names a checkout elsewhere. ``make tcs-helpers``
-checks that it is there and new enough, which installing and packaging do
-first.
+Format version
+    This release writes segment files in version 1.1.0 of the stored
+    format (``VERSION_MAJOR``, ``VERSION_MINOR`` and ``VERSION_PATCH``),
+    and reads files whose version is 1.0.\ *x* or 1.1.\ *x*: the same
+    major version, and a minor version no greater than its own. Version
+    1.1 widened a ``VariableTsRc`` record count from 32 bits to 48 (see
+    Record count, below); a version 1.0 file, as tcslog 0.5 wrote, is read
+    with its 32-bit counts. Any other file, among them those of version
+    0.1.0 that tcslog 0.4.3 and earlier wrote, is refused with
+    ``VersionMismatch``.
 
-``make install`` builds both packages, described below, as you, and
-then installs the one this system takes with its own installer: the
-.deb with ``apt-get`` on Debian and Ubuntu, the RPM with ``dnf``, or
-``yum`` where there is no dnf, on Fedora and Red Hat's, and with
-``zypper`` on SUSE's, each of which installs what the package depends
-on too. Only the installer runs as root, under ``sudo``, which asks for
-your password then; ``SUDO=<command>`` names another, and nothing is
-used when make runs as root. ``make uninstall`` removes the package with
-the same installer::
+Record size
+    A ``Fixed(n)`` record's payload is exactly ``n`` bytes, and ``n`` is
+    from 1 to 4294967295. A payload and its data header together fit in
+    32 bits, so a ``VariableSimple`` payload is 0 to 4294967291 bytes and
+    a ``VariableTsRc`` one 0 to 4294967277. A longer payload is refused
+    with ``PayloadTooLarge``, and a ``Fixed`` payload of any other length
+    with ``FixedLenMismatch``. A record may be larger than a segment
+    file: it continues into the next one.
 
-    make install                # build the packages, install this system's
-    make install DRY_RUN=1      # show what install would do; change nothing
-    make uninstall              # remove the package
-    make uninstall DRY_RUN=1    # show what uninstall would do
+    The bytes each record's data header takes, ahead of its payload,
+    depend on the format and on the version of the stored format:
 
-``DRY_RUN=1`` runs the installer's own mode for showing what it would
-do -- ``apt-get -s``, ``dnf --assumeno``, ``zypper --dry-run`` -- without
-sudo, so that nothing is installed or removed. Which system this is
-comes from the ``ID`` and ``ID_LIKE`` of ``/etc/os-release``, not from
-which tools are present, since a Debian system may have ``rpm`` too. On
-a system it does not know, ``make install`` stops and says so; there,
-or to install the other kind, ``PACKAGE_FORMAT=deb`` or
-``PACKAGE_FORMAT=rpm`` chooses the kind and ``INSTALLER=<command>`` the
-installer, one of ``apt-get``, ``apt``, ``dpkg``, ``dnf``, ``yum``,
-``zypper`` and ``rpm``. If the kind the system takes was not built,
-because ``dpkg-deb`` or ``rpmbuild`` is missing, it stops, saying which
-to install.
+    =======  =====  ==================  ================
+    Version  Fixed  ``VariableSimple``  ``VariableTsRc``
+    =======  =====  ==================  ================
+    1.0      0      4                   16
+    1.1      0      4                   18
+    =======  =====  ==================  ================
 
-``make deb`` and ``make rpm`` build the two packages in
-``build/packages``, ``tcslog_<version>-1_<arch>.deb`` and
-``tcslog-<version>-1.<arch>.rpm`` and the same for ``tcslog-gen``, and
-``make packages`` builds both kinds. The ``1`` is the package's release,
-for a package rebuilt from the same source; ``DEB_REVISION`` sets it for
-both. Each package's two kinds are made from one copy of its files into
-``build/stage/<package>`` (``make stage``, with ``make
-install-tcslog`` and ``make install-tcslog-gen``), so they hold the same
-files. Building them
-needs, besides cargo and ``cbindgen``, Python's ``pip`` and
-``setuptools``, ``rst2html`` from docutils, and ``dpkg-shlibdeps`` from
-dpkg-dev. ``make rpm`` needs ``rpmbuild``,
-which Debian has as ``sudo apt install rpm``; where it is missing it
-says so and builds nothing, without failing, as ``make deb`` does
-without ``dpkg-deb``, so that ``make packages`` builds what it can.
+Segment file size
+    ``seg_size_max`` is 32 bits, so a segment file is at most 4294967295
+    bytes, its 53-byte header included. It must be more than the header
+    and one data header: at least 54 bytes for ``Fixed``, 58 for
+    ``VariableSimple`` and 72 for ``VariableTsRc``. See `Choosing a
+    segment file size`_.
 
-That copy strips what it installs, unless ``STRIP=0``: ``tcslog-gen``
-and the shared library with ``strip --strip-unneeded``, which leaves
-only the symbols a program is linked against, and the static library
-with ``strip --strip-debug``, which removes only debugging information,
-since a program linking it needs the rest. The RPM is kept from
-stripping on its own, so that it and the .deb hold the same bytes.
-``make packages STRIP=0`` builds both unstripped, for a debugger: about
-25 MB installed rather than 16.
+    The header's length is fixed by the on-disk format's version, of
+    which only the major and minor numbers matter here:
 
-The packages also install files outside ``/opt/tcs``, each named after
-its package so that no two TCS packages own one. ``tcslog`` installs:
+    =======  ============
+    Version  Header bytes
+    =======  ============
+    1.0      53
+    =======  ============
 
-* ``/etc/ld.so.conf.d/tcslog.conf``, so the loader finds the library;
-* ``/etc/profile.d/tcslog.sh``, which adds ``/opt/tcs/lib/pkgconfig`` to
-  ``PKG_CONFIG_PATH``, unless it is there already; and
-* ``tcslog.pth`` in the system Python's own directory, which puts
-  ``/opt/tcs/lib/python3/site-packages`` on Python's path: in
-  ``/usr/lib/python3/dist-packages`` for the .deb; the RPM writes it into
-  the installed python3's ``/usr/lib/python3.X/site-packages`` when it is
-  installed, and again when python3 is upgraded.
+Dates
+    Timestamps and segment file identifiers are 64-bit unsigned counts of
+    nanoseconds since the UNIX epoch, 1970-01-01T00:00:00Z. The latest
+    they can hold is 2554-07-21T23:34:33.709551615Z. A writer refuses a
+    real-time clock that reads the epoch itself with ``ClockError``, and
+    from the moment the clock reaches that latest time, creating a writer,
+    writing a ``VariableTsRc`` record and starting a segment file all fail
+    with ``TimestampOverflow``.
 
-``tcslog-gen`` installs ``/etc/profile.d/tcslog-gen.sh``, which adds
-``/opt/tcs/bin`` to ``PATH``.
-
-The .deb also carries what Debian expects of every package, outside
-``/opt/tcs`` as those files are: ``/usr/share/doc/tcslog/copyright``,
-in Debian's machine-readable format, and ``changelog.Debian.gz``, both
-made as the package is built, from ``LICENSE-MIT`` and the version;
-lintian's overrides, in ``/usr/share/lintian/overrides/tcslog``; and a
-trigger that has dpkg run ``ldconfig`` once the library is installed or
-removed. The RPM says the same in its own ``License``, ``%changelog``,
-``%post`` and ``%postun``. An example that is a script, starting with
-``#!``, is installed executable.
-
-``make lint-packages`` checks the packages ``make packages`` built with
-lintian and rpmlint, and the shell scripts they run or install with
-shellcheck: the hooks and ``tcslog-gen-links`` as the stage has them, the
-.deb's maintainer scripts, the packaging scripts and
-``bin/make-releases``. It skips, in a line, any of the three that is
-not installed, and fails on any finding that is not overridden. What is
-overridden is intended, and says why: for lintian in
-``packaging/deb/<package>/lintian-overrides``, which each .deb carries, and
-for rpmlint in ``packaging/rpm/rpmlint.toml``, which is not shipped.
-
-Login shells find ``/opt/tcs/bin`` through
-``/etc/profile.d/tcslog-gen.sh``, but sudo, cron and other minimal
-environments do not read it, and so do not find the programs. To make
-them available everywhere, link them into ``/usr/local/bin``, which is
-on every one of those paths, sudo's ``secure_path`` included::
-
-    sudo /opt/tcs/sbin/tcslog-gen-links            # link them
-    sudo /opt/tcs/sbin/tcslog-gen-links --remove   # undo it
-
-``--dir`` names another directory, such as ``/opt/bin``. It links only
-this package's own programs, written into it when it was installed, so
-it never touches another TCS package's; it leaves anything already in
-the way alone, says so, and exits 1 once it has linked the rest. It is
-never run for you: removing the package removes its links, from
-``/usr/local/bin`` and ``/opt/bin``, but installing it makes none, the
-choice being the administrator's. After ``make install``, ``sudo make
-links`` and ``sudo make unlinks`` do the same, with ``LINKDIR`` naming
-the directory.
-
-Or copy the files into place straight from the repository root, without
-a package, for development, which is what ``make install`` once did::
-
-    sudo make install-files             # under /opt/tcs, nothing in /etc
-    sudo make install-files HOOKS=1     # with the three files above
-    make install-files PREFIX=$HOME/tcs # somewhere of your own
-    make install-files DESTDIR=/tmp/stage
-
-``DESTDIR`` stages the copy, and ``make uninstall-files`` removes it
-again, honouring the same variables; ``make install`` takes neither, and
-stops if given one. ``make install-files`` strips as the packages do,
-and ``STRIP=0`` keeps it from doing so. The hooks are left out unless
-``HOOKS=1`` asks for them, so that a copy touches nothing in
-``/etc`` its installer did not mean it to, and they need the default
-``PREFIX``, since they name ``/opt/tcs``. Then compile against it, from
-C or from C++::
-
-    #include "tcslogc.h"             /* from C and from C++ */
-
-    cc  prog.c   $(pkg-config --cflags --libs tcslogc)
-    c++ prog.cpp $(pkg-config --cflags --libs tcslogc)
-
-with ``PKG_CONFIG_PATH=/opt/tcs/lib/pkgconfig`` if the hooks are not
-installed, and ``LD_LIBRARY_PATH=/opt/tcs/lib`` to run the program.
-``pkg-config --static --libs tcslogc`` adds what a program linking the
-static library needs besides it.
-
-``TIMER_RESOLUTION`` is a build-time value of the Rust library, so it is
-fixed when the library is built and a C caller cannot supply it. See
-`The timer resolution`_; a library built without it
-reports ``TCSLOG_STATUS_TIMER_RESOLUTION_ZERO`` when a writer is opened.
-
-How the interface is shaped
----------------------------
-
-Every function returns a ``TcslogStatus``, and everything the caller
-wants back is written through a pointer argument. That is what lets a C
-caller check an outcome without ambiguity: no status can be confused
-with data, and no out-parameter has to double as an error signal.
-
-``TCSLOG_STATUS_OK`` is zero and every other code is positive, so ``if
-(status)`` reads as "something happened". The first five are not
-failures at all -- they are what the library reports about the telemetry
-itself, and a caller carries on after each. The full list, and which
-``LogError`` each failure corresponds to, is in
-``docs/design.rst``; ``tcslog_status_str`` gives a short
-description of any of them at runtime.
-
-The numbers are ABI. Once a program has been compiled against the
-header they are fixed, so a code's value never changes and a new one is
-only ever added after the last.
-
-Handles are opaque. ``tcslog_write_open`` and ``tcslog_read_open``
-produce one, leaving it null if they fail, and ``tcslog_write_close``
-and ``tcslog_read_close`` release one. Both closers accept null, as
-``free`` does, and a handle must not be used after being closed.
-
-Three functions need no handle, being what a caller wants before it has
-one. None can fail, so each returns its answer directly rather than a
-status::
-
-    uint32_t    tcslog_segment_file_header_len(void);
-    void        tcslog_format_version(uint32_t *major, uint32_t *minor,
-                                      uint32_t *patch);
-    const char *tcslog_status_str(TcslogStatus status);
-
-Three more render and parse the text forms a log uses, into a buffer
-the caller supplies::
-
-    TcslogStatus tcslog_seg_id_format(uint64_t id, char *buf, size_t cap);
-    TcslogStatus tcslog_seg_id_parse(const char *text, uint64_t *out);
-    TcslogStatus tcslog_format_timestamp(uint64_t ts, char *buf, size_t cap);
-
-``tcslog_seg_id_format`` renders an identifier as it appears in a
-segment file's name, which is ``SegId``'s ``Display``, and
-``tcslog_seg_id_parse`` is ``SegId::parse``. ``tcslog_format_timestamp``
-renders a record's timestamp as ``format_timestamp`` does. Each
-rendering has a fixed length, ``TCSLOG_SEG_ID_STR_LEN`` and
-``TCSLOG_TIMESTAMP_STR_LEN``, and a buffer must hold that and a NUL; a
-shorter one is refused with ``TCSLOG_STATUS_BUFFER_TOO_SMALL`` and left
-untouched.
-
-``tcslog_segment_file_header_len`` is the C route to
-``SEGMENT_FILE_HEADER_LEN``, which ``seg_size_max`` is given relative
-to, so a caller wanting a particular amount of telemetry per file adds
-the two rather than hard-coding a length this build might not agree
-with. ``tcslog_format_version`` is the route to the three version
-constants; any of its pointers may be null for a caller wanting only
-some of them. ``tcslog_status_str`` renders a status as a static string
-that never needs freeing, and gives one even for a value it does not
-recognize, so a program compiled against an older header still prints
-something.
-
-Writing
--------
-
-``tcslog_write_open(dir, prefix, suffix, seg_size_max, format_tag, fixed_len, cb, out)``
-    Begins writing, as ``LogWrite::new`` does and with the same
-    arguments, except that the format is an integer tag --
-    ``TCSLOG_FORMAT_FIXED``, ``TCSLOG_FORMAT_VARIABLE_SIMPLE``, or
-    ``TCSLOG_FORMAT_VARIABLE_TS_RC`` -- and ``fixed_len`` carries the
-    record length, which is read only for the first of those. A tag
-    outside the three is refused with
-    ``TCSLOG_STATUS_INVALID_FORMAT``. ``cb`` is this writer's callbacks
-    and the context to hand them, and may be null for none; see
-    `Callbacks from C/C++`_.
-
-``tcslog_write_record(h, data, len, written)``
-    Writes one record of ``len`` bytes. ``written``, when it is not
-    null, is left holding what the record occupied in the log, its data
-    header included. A ``len`` of zero is allowed and ``data`` may then
-    be null.
-
-``tcslog_write_flush(h)``
-    Flushes the segment file being written, and reports a failure to do
-    so.
-
-``tcslog_write_clear(h)``
-    Removes every segment file of this log.
-
-``tcslog_write_timer_resolution(h, out)``
-    Writes the resolution in force, which is the build-time value unless
-    the writer found it too small and widened it.
-
-``tcslog_write_session_id(h, out)``, ``tcslog_write_current_segment_id(h, out)``
-    Write the identifier of the session being written and of the
-    segment file being written, as ``LogWrite::session_id`` and
-    ``LogWrite::current_segment_id`` return them.
-
-``tcslog_write_last_meta(h, out)``
-    Fills a ``TcslogRecordMeta`` -- ``meta``, ``timestamp`` and
-    ``record_count`` -- with the metadata minted for the last record
-    written, as ``LogWrite::last_meta`` returns it.
-
-``tcslog_write_close(h)``
-    Closes the writer. The segment file being written is flushed and, if
-    it holds any records, handed to ``send`` -- so the records written
-    last are not stranded in a file the caller was never told about.
-    That file is short, unlike every other file ``send`` is given.
-
-    A close cannot report a failure, so an error from that flush or from
-    ``send`` is discarded. A caller that needs to know the last records
-    reached storage calls ``tcslog_write_flush`` first, which does
-    report.
+Record count
+    A ``VariableTsRc`` record's count starts at 1 in each session and is
+    stored in 48 bits, so a session counts at most ``RECORD_COUNT_MAX``,
+    281474976710655 (2\ :sup:`48` - 1), records: at 100,000 records a
+    second, about 89 years of them. A version 1.0 file stores it in 32
+    bits, at most 4294967295, under 12 hours at that rate. The record
+    after the last count begins a new
+    session, which counts it 1, and a reader reports the session boundary
+    before it, as after any other. A wrapped count would number two
+    records of one session alike; `the design
+    <https://vomlehn.github.io/tcslog/docs/design.html#data-header-format>`__
+    gives the reasons. The sequence number of a session's segment files is 64
+    bits, and stops at its largest value rather than wrapping.
 
 Reading
--------
-
-``tcslog_read_open(dir, prefix, suffix, out)``
-    Begins reading, as ``LogRead::new`` does.
-
-``tcslog_read_record(h, buf, cap, result)``
-    Reads the next record into ``buf``. ``result`` is filled whatever
-    the status, so its fields can be read without checking first, and
-    holds:
-
-    ``n``
-        Payload bytes placed in the buffer, which are real telemetry
-        whichever status came with them: the whole record on
-        ``TCSLOG_STATUS_OK``, the bytes recovered of a record cut short on
-        ``TCSLOG_STATUS_READ_TRUNCATED``, and the front of a record too
-        large for the buffer on ``TCSLOG_STATUS_READ_OVERFLOW``.
-
-    ``meta``, ``timestamp``, ``record_count``
-        Which of the three metadata shapes the record had, and, for
-        ``TCSLOG_META_VARIABLE_TS_RC``, the time it was written and its
-        position in the session. The latter two are zero for the other
-        shapes. They are filled whenever ``n`` is, so the front of a
-        record that came with ``TCSLOG_STATUS_READ_TRUNCATED`` or
-        ``TCSLOG_STATUS_READ_OVERFLOW`` is described as a whole one
-        would be; a record whose data header was lost reports
-        ``TCSLOG_META_VARIABLE_SIMPLE``.
-
-    ``lost``
-        Segment files found missing, on
-        ``TCSLOG_STATUS_READ_TRUNCATED``. Zero where a record was cut
-        short with no file missing at all.
-
-``tcslog_read_segments_opened(h, out)``
-    Writes the number of segment files this reader has opened.
-
-``tcslog_read_last_meta(h, out)``
-    Fills a ``TcslogRecordMeta`` with the metadata of the record most
-    recently decoded, as ``LogRead::last_meta`` returns it.
-
-``tcslog_read_current_header(h, out, present)``
-    Fills a ``TcslogSegmentHeader`` with the header of the segment file
-    now open and sets ``*present`` to 1, or sets ``*present`` to 0 when
-    none is open, as ``LogRead::current_header`` returns ``None``.
-
-``tcslog_read_collect_opened_headers(h, enable)``
-    Turns header retention on, for non-zero ``enable``, or off, as
-    ``LogRead::collect_opened_headers`` does.
-
-``tcslog_read_take_opened_headers(h, out, cap, n)``
-    Moves up to ``cap`` of the retained headers, oldest first, into the
-    array at ``out`` and writes how many to ``*n``. Those that did not
-    fit stay retained, so a caller drains them by calling until ``*n``
-    comes back less than ``cap``. This is
-    ``LogRead::take_opened_headers_into``, which allocates nothing,
-    rather than ``take_opened_headers``, which returns a ``Vec``.
-
-``tcslog_read_close(h)``
-    Releases the reader.
-
-The rule is the Rust one: read again until ``TCSLOG_STATUS_EOF``.
-Everything else is news about the telemetry rather than a failure of the
-reader, and `What a caller should do with each outcome`_ applies
-unchanged -- including what it says about
-``TCSLOG_STATUS_READ_OVERFLOW``, which is worth repeating because it is
-the one code whose name invites the wrong reading. The buffer holds the
-front of the record and the rest of it is gone, skipped rather than
-kept; reading again returns the record after it, not another attempt at
-this one. A buffer that overflowed once is too small for the log, and
-the remedy is a bigger buffer next time rather than a retry now.
-
-Callbacks from C/C++
---------------------
-
-A writer is given its callbacks when it is opened, in a
-``TcslogCallbacks`` that also carries the context they are handed back::
-
-    typedef struct {
-            int (*send)(void *ctx, const char *path);
-            int (*record_complete)(void *ctx, int fd);
-            void (*timer_resolution_adjusted)(void *ctx,
-                                              uint64_t resolution_ns);
-            void *ctx;
-    } TcslogCallbacks;
-
-    struct downlink { const char *dir; int queued; };
-
-    static int on_send(void *ctx, const char *path) {
-            struct downlink *d = (struct downlink *)ctx;  /* cast for C++ */
-            /* must leave nothing at `path` */
-            d->queued++;
-            return 0;
-    }
-
-    struct downlink d = { "/var/downlinked", 0 };
-    TcslogCallbacks cb = { on_send, NULL, NULL, &d };
-    tcslog_write_open(dir, "seg-", ".tcslog", seg_size_max,
-                      TCSLOG_FORMAT_VARIABLE_SIMPLE, 0, &cb, &w);
-
-Any of the three pointers may be null, which is that callback unset, and
-``cb`` itself may be null for none at all. ``ctx`` is never examined: it
-may be null, a pointer to anything, or an integer cast to a pointer.
-
-The structure is copied, so it need not outlive the call -- overwriting
-it afterwards does not reach the writer. The ``ctx`` it holds is used
-until the writer is closed and the library does not own it, so that must
-outlive the writer.
-
-Each writer has its own, so two logs in one process can have different
-callbacks and different contexts. This is ``WriteCallbacks`` on the Rust
-side, which the binding implements once and aims at whichever C or C++
-functions a writer was opened with. A C++ callback is an ordinary
-function, or a lambda with no captures, since the pointer must be a
-plain function pointer; state a C++ caller would capture goes in
-``ctx`` instead.
-
-``send`` and ``record_complete`` return an ``int``: zero for success,
-and anything else makes the write that triggered the callback report
-``TCSLOG_STATUS_IO_ERROR``. That is the right answer for a ``send`` that
-could not take a file -- the storage bound the log was given has stopped
-holding, and the caller needs to know. ``record_complete`` is handed a
-descriptor the library still owns, so it must not close it. That is on
-Unix; elsewhere a file is a handle rather than a descriptor and does not
-fit the ``int``, so ``record_complete`` is handed -1 and learns only that
-a record ended.
-
-What ``send`` has to do is what it has to do in Rust: when it returns
-there must be no file at the path it was given and none matching the
-log's naming pattern. See `Callbacks: WriteCallbacks`_.
-
-The C++ interface
------------------
-
-A C++ program may call the C functions above directly, and everything in
-this chapter applies to it. The same header, ``tcslogc.h``, has the
-alternative, which only C++ sees: the same interface in classes named as
-in Rust, which close their handles themselves.
-
-.. code-block:: c++
-
-    #include "tcslogc.h"
-
-    struct Downlink : tcslog::WriteCallbacks {
-            int queued = 0;
-            int send(const char *path) {
-                    /* must leave nothing at `path` */
-                    queued++;
-                    return 0;
-            }
-    };
-
-    Downlink handler;
-    tcslog::LogWrite w;
-    if (w.open(dir, "seg-", ".tcslog", seg_size_max,
-               tcslog::Format::variable_ts_rc(),
-               &handler) == TCSLOG_STATUS_OK) {
-            w.write_str("attitude nominal");
-    }   /* w closes when it goes out of scope */
-
-    tcslog::LogRead r;
-    r.open(dir, "seg-", ".tcslog");
-    char buf[256];
-    tcslog::ReadResult res;
-    while (r.read(buf, sizeof buf, res) != TCSLOG_STATUS_EOF) {
-            /* as in C: carry on past SESSION_END, READ_TRUNCATED,
-             * READ_OVERFLOW */
-    }
-
-``LogWrite`` and ``LogRead`` are closed until ``open`` succeeds, are
-closed by ``close`` or when destroyed, and can be moved but not copied,
-so each handle is closed exactly once. Every method returns the C
-``Status``, as the functions do, and its name is the Rust method's:
-``write``, ``write_str``, ``flush``, ``clear``, ``timer_resolution``,
-``session_id``, ``current_segment_id``, ``last_meta``, ``read``,
-``read_str``, ``segments_opened``, ``current_header``,
-``collect_opened_headers`` and ``take_opened_headers_into``. Values come
-back through reference parameters. ``Format::fixed(n)``,
-``Format::variable_simple()`` and ``Format::variable_ts_rc()`` are the
-three formats.
-
-A writer's callbacks are the methods of a class derived from
-``tcslog::WriteCallbacks``, with the signatures shown there. They are
-not virtual: ``open`` sees the handler's own type and installs only the
-methods that type defines itself, so one left alone is a null pointer to
-the library and costs nothing per record. The handler is the context,
-and must outlive the writer.
-
-The header is C++11 and needs neither exceptions nor RTTI: nothing in it
-throws, and it builds with ``-fno-exceptions -fno-rtti``. It allocates
-nothing either. ``make capi-test`` runs ``tcslogc/examples/wrapper.cpp``,
-which is built with those flags and replaces the global ``operator new``
-with one that counts, and checks that the count stays at zero.
-
-Allocation in the C/C++ binding
--------------------------------
-
-Writing, reading, flushing, and the queries allocate nothing, as in the
-library: a record is read into the caller's buffer, and the path handed
-to ``send`` is built in a buffer the writer reserved when it was opened.
-What allocates is confined to calls a caller makes once, or asks for
-explicitly:
-
-- ``tcslog_write_open`` and ``tcslog_read_open`` allocate the handle,
-  and the library allocates the buffers it then reuses and the
-  directory listing it opens from. This is unavoidable: the handle is
-  opaque, and its size depends on the Rust standard library the binding
-  was built with, so a C/C++ caller could not reserve storage for it.
-  The matching close frees it.
-- ``tcslog_write_clear`` enumerates the directory, which no platform
-  offers without allocating.
-- An I/O error the operating system reports may carry an allocated
-  description, which is freed before the call returns. A callback's
-  failure does not allocate.
-
-``make capi-memcheck`` runs the smoke test, as C and as C++, under the
-address sanitizer, which checks that every handle opened is freed.
-
-Panics do not cross the boundary
---------------------------------
-
-Letting a panic unwind out of a C or C++ function is undefined behaviour, so
-every function catches one and reports ``TCSLOG_STATUS_PANIC`` instead.
-A caller that sees it should treat the handle as unusable: the panic
-happened part way through an operation and the binding cannot say how
-far.
-
-A complete program
-------------------
-
-Writing a log and reading it back:
-
-.. code-block:: c
-
-    #include <stdio.h>
-    #include <string.h>
-    #include "tcslogc.h"
-
-    /* Handed each filled segment file, and the one still open when the
-     * writer is closed. A real one must leave no file at the path it is
-     * given, as the Callbacks from C section above says; this program
-     * reads the log back below, so it reports what it was handed and
-     * leaves the file where it is. */
-    static int on_send(void *ctx, const char *path) {
-            (void)ctx;
-            printf("send: handed %s\n", path);
-            return 0;
-    }
-
-    /* Nothing to do: not flushing trades a window in which a reset
-     * loses the last record for the throughput of not flushing. */
-    static int on_record_complete(void *ctx, int fd) {
-            (void)ctx;
-            (void)fd;
-            return 0;
-    }
-
-    static void on_timer_resolution_adjusted(void *ctx, uint64_t ns) {
-            (void)ctx;
-            (void)ns;
-    }
-
-    int main(void) {
-            /* Copied by the open below, so it may live on this stack. The
-             * `ctx` is null here because none of the three needs one. */
-            TcslogCallbacks cb = {
-                    on_send,
-                    on_record_complete,
-                    on_timer_resolution_adjusted,
-                    NULL,
-            };
-
-            TcslogWrite *w = NULL;
-            TcslogStatus s = tcslog_write_open(
-                    "/var/telemetry", "seg-", ".tcslog",
-                    tcslog_segment_file_header_len() + 1024,
-                    TCSLOG_FORMAT_VARIABLE_TS_RC, 0, &cb, &w);
-            if (s != TCSLOG_STATUS_OK) {
-                    fprintf(stderr, "open: %s\n", tcslog_status_str(s));
-                    return 1;
-            }
-
-            const char *msg = "attitude nominal";
-            s = tcslog_write_record(w, (const uint8_t *)msg, strlen(msg), NULL);
-            if (s != TCSLOG_STATUS_OK) {
-                    fprintf(stderr, "write: %s\n", tcslog_status_str(s));
-                    tcslog_write_close(w);
-                    return 1;
-            }
-            tcslog_write_close(w);
-
-            TcslogRead *r = NULL;
-            s = tcslog_read_open("/var/telemetry", "seg-", ".tcslog", &r);
-            if (s != TCSLOG_STATUS_OK) {
-                    fprintf(stderr, "open for reading: %s\n",
-                            tcslog_status_str(s));
-                    return 1;
-            }
-
-            for (;;) {
-                    unsigned char buf[4096];
-                    TcslogReadResult result;
-                    s = tcslog_read_record(r, buf, sizeof buf, &result);
-                    if (s == TCSLOG_STATUS_EOF) {
-                            break;
-                    }
-                    if (s == TCSLOG_STATUS_OK) {
-                            printf("#%lu %.*s\n",
-                                   (unsigned long)result.record_count,
-                                   (int)result.n, buf);
-                    } else if (s == TCSLOG_STATUS_READ_TRUNCATED) {
-                            printf("lost %lu file(s); %u byte(s) recovered\n",
-                                   (unsigned long)result.lost, result.n);
-                    } else if (s != TCSLOG_STATUS_SESSION_END) {
-                            fprintf(stderr, "read: %s\n", tcslog_status_str(s));
-                            tcslog_read_close(r);
-                            return 1;
-                    }
-            }
-            tcslog_read_close(r);
-            return 0;
-    }
-
-A longer one, with a ``send`` callback that takes each filled segment
-file out of the log the way a vehicle would, is
-``tcslogc/examples/downlink.c`` in the repository.
-``bin/run-capi-example`` builds it as C and runs it against a temporary
-directory, and ``bin/run-capi-example --cxx`` builds the same file as
-C++. Both it and the program above are written in the common subset of
-C and C++, which costs only an explicit cast from ``void *``.
-
-Calling From Python 3
-=====================
-
-A Python 3 program reaches the same two interfaces through the
-``tcslog`` package in ``tcslog-py``. It is pure Python over ``ctypes``,
-calling the very functions of the C ABI a C or C++ program calls, so it
-needs nothing compiled beyond that library and has no dependencies
-outside the standard library. A log written from Python is read from
-Rust or C/C++, and the other way round.
-
-Installing the package
-----------------------
-
-``make install``, described under `Installing`_ in `Calling From
-C/C++`_, installs the package along with the header and libraries, into
-``lib/python3/site-packages`` under ``/opt/tcs``, or under the
-``PREFIX`` ``make install-files`` is given: a path with no
-Python minor version in it, so that it survives an upgrade of Python.
-It uses ``pip install --target`` on a copy of ``tcslog-py``, which works
-on a Python that is externally managed (PEP 668) as well. Python
-searches there once told to, by ``PYTHONPATH`` or by the ``tcslog.pth``
-a package installs. With ``make install-files``, ``PYDIR`` chooses
-somewhere else, and ``make uninstall-files`` removes it. Inside a
-virtual environment, ``pip install ./tcslog-py`` installs the package
-alone, which then finds the library only through the search below.
-
-The package finds the library by looking, in order, at the
-``TCSLOG_LIB`` environment variable, which names the file; beside the
-package; as ``libtcslogc.so.1`` in the ``lib`` directory of the tree the
-package was installed into, three directories up from it; on the system
-loader's search path, which ``LD_LIBRARY_PATH`` extends; and in
-``target/release`` then ``target/debug`` of the repository the package
-sits in. So an installed package needs neither variable.
-
-How the Python interface is shaped
-----------------------------------
-
-The names are the Rust crate's, with Python's conventions where the two
-differ:
-
-==============================  ======================================  ==================================
-Rust                            C/C++                                   Python 3
-==============================  ======================================  ==================================
-``LogWrite::new(...)``          ``tcslog_write_open``                   ``LogWrite(...)``
-``LogWrite::write``             ``tcslog_write_record``                 ``LogWrite.write``
-``LogWrite::write_str``         ``tcslog_write_record``                 ``LogWrite.write_str``
-``LogWrite::flush``             ``tcslog_write_flush``                  ``LogWrite.flush``
-``LogWrite::clear``             ``tcslog_write_clear``                  ``LogWrite.clear``
-``LogWrite::timer_resolution``  ``tcslog_write_timer_resolution``       ``LogWrite.timer_resolution``
-dropping a ``LogWrite``         ``tcslog_write_close``                  ``LogWrite.close``, or ``with``
-``LogRead::new(...)``           ``tcslog_read_open``                    ``LogRead(...)``
-``LogRead::read``               ``tcslog_read_record``                  ``LogRead.read``
-``LogRead::read_str``           ``tcslog_read_record``                  ``LogRead.read_str``
-``LogRead::iter``               --                                      ``LogRead.iter``, or ``for``
-``LogRead::segments_opened``    ``tcslog_read_segments_opened``         ``LogRead.segments_opened``
-``LogWrite::session_id``        ``tcslog_write_session_id``             ``LogWrite.session_id``
-``current_segment_id``          ``tcslog_write_current_segment_id``     ``LogWrite.current_segment_id``
-``LogWrite::last_meta``         ``tcslog_write_last_meta``              ``LogWrite.last_meta``
-``LogRead::last_meta``          ``tcslog_read_last_meta``               ``LogRead.last_meta``
-``LogRead::current_header``     ``tcslog_read_current_header``          ``LogRead.current_header``
-``collect_opened_headers``      ``tcslog_read_collect_opened_headers``  ``LogRead.collect_opened_headers``
-``take_opened_headers``         --                                      ``LogRead.take_opened_headers``
-``take_opened_headers_into``    ``tcslog_read_take_opened_headers``     --
-``SegmentHeader``               ``TcslogSegmentHeader``                 ``SegmentHeader``
-``SegId`` and ``SegId::parse``  ``tcslog_seg_id_format``, ``_parse``    ``SegId``, ``SegId.parse``
-``format_timestamp``            ``tcslog_format_timestamp``             ``format_timestamp``
-``Meta`` from ``last_meta``     ``TcslogRecordMeta``                    ``RecordMeta``
-dropping a ``LogRead``          ``tcslog_read_close``                   ``LogRead.close``, or ``with``
-``WriteCallbacks``              ``TcslogCallbacks``                     ``WriteCallbacks``
-``Format::Fixed(n)``            ``TCSLOG_FORMAT_FIXED``, ``n``          ``Format.fixed(n)``
-``Format::VariableSimple``      ``TCSLOG_FORMAT_VARIABLE_SIMPLE``       ``Format.VARIABLE_SIMPLE``
-``Format::VariableTsRc``        ``TCSLOG_FORMAT_VARIABLE_TS_RC``        ``Format.VARIABLE_TS_RC``
-``Meta``                        ``TcslogMeta``                          ``Meta``
-``ReadResult``                  ``TcslogReadResult``                    ``ReadResult``
-``Record``                      --                                      ``Record``
-``LogError::Eof`` and the rest  ``TCSLOG_STATUS_EOF`` and the rest      ``Eof`` and the rest
-``SEGMENT_FILE_HEADER_LEN``     ``tcslog_segment_file_header_len``      ``segment_file_header_len()``
-``VERSION_*``                   ``tcslog_format_version``               ``format_version()``
-==============================  ======================================  ==================================
-
-The table is the whole of the reading and writing interface, and the
-three columns cover the same ground. What is Rust's alone is what only
-a Rust caller could use: ``LogWrite::handler`` and ``handler_mut``,
-which Python offers as the ``handler`` property and C/C++ has no need
-of, holding its own ``ctx``; ``SegmentHeader``'s encoding to and from
-bytes, and ``SeqId``, which are for tools that take segment files apart;
-and ``record_trailer``, the support binaries' output format. C/C++ has
-``take_opened_headers_into`` rather than ``take_opened_headers``, so
-that it allocates nothing, and Python the other way round, there being
-no list it could fill without making one.
-
-Failures are exceptions, one class for each ``LogError`` variant and
-each ``TcslogStatus``, all subclasses of ``tcslog.LogError`` and named
-after the Rust variant: ``Eof``, ``SessionEnd``, ``ReadTruncated``,
-``ReadOverflow``, ``IoError``, and so on, each with a ``status``
-attribute giving its C value. As in Rust, ``Eof`` ends a read loop, and
-``SessionEnd``, ``ReadTruncated`` and ``ReadOverflow`` are news about
-the telemetry that a caller reads past; `What a caller should do with
-each outcome`_ applies unchanged. ``ReadTruncated`` carries ``n`` and
-``lost``, and ``ReadOverflow`` carries ``n``, the bytes that reached the
-buffer; both carry ``result``, a ``ReadResult`` describing them.
-
-``LogRead.read`` takes a writable buffer the caller owns, such as a
-``bytearray``, and returns a ``ReadResult`` -- ``n``, ``meta``,
-``timestamp``, and ``record_count`` -- whose ``n`` bytes at the front
-of the buffer are the record. ``LogWrite.write`` takes any bytes-like
-object and returns the bytes the record occupied, its data header
-included.
-
-Callbacks from Python
----------------------
-
-A writer's callbacks are the methods of a ``tcslog.WriteCallbacks``
-subclass, passed as the last argument when it is opened::
-
-    class Downlink(tcslog.WriteCallbacks):
-        def __init__(self, dest):
-            self.dest, self.queued = dest, 0
-
-        def send(self, path):
-            # must leave nothing at `path`
-            os.rename(path, os.path.join(self.dest, os.path.basename(path)))
-            self.queued += 1
-
-    w = tcslog.LogWrite(
-        dir,
-        "seg-",
-        ".tcslog",
-        seg_size_max,
-        tcslog.Format.VARIABLE_SIMPLE,
-        Downlink("/var/downlinked"),
-    )
-
-The object itself is the context, so two writers with two handler
-objects keep their state apart, as ``ctx`` does in C/C++. Only the
-methods a subclass overrides are installed; one left alone is a null
-pointer to the library and costs nothing per record.
-
-``send`` and ``record_complete`` report failure by raising. The write
-that triggered the callback then raises ``tcslog.IoError``, with the
-callback's exception as its ``__cause__``. ``record_complete`` is
-handed the descriptor of a file the library still owns, as in C/C++,
-and must not close it.
-
-Allocation in Python
---------------------
-
-The library underneath allocates nothing to write or read a record,
-and the package keeps to that as far as Python allows. ``LogRead.read``
-places the record in the caller's buffer rather than returning a new
-``bytes``. Each handle keeps the out-parameters it hands to C for its
-whole life. The ``ctypes`` view of a caller's buffer is made the first
-time that buffer is passed and kept until a different one is, so
-reading into, or writing from, the same buffer again makes no new view;
-while a handle holds the view the buffer cannot be resized, which is
-what keeps the address C was given valid, and closing the handle
-releases it. ``bytes`` passed to ``LogWrite.write`` go to C in place.
-
-What remains cannot be avoided in Python:
-
-- Every value a call returns is a Python object: the ``ReadResult`` a
-  read returns, the integers in it, and the integer a write returns.
-- Every exception is an object, so each ``Eof``, ``SessionEnd``,
-  ``ReadTruncated`` or ``ReadOverflow`` allocates one. These arrive once
-  per session, loss, or log, not once per record.
-- A read-only buffer other than ``bytes``, such as a ``memoryview`` of
-  one, is copied before a write, since C must be given a stable address
-  and ``ctypes`` can take one only from ``bytes`` or a writable buffer.
-- Calling a ``WriteCallbacks`` method makes the Python objects its
-  arguments need; the path ``send`` is given is a ``str``.
-- Opening a handle allocates it, as in C/C++ and Rust, together with a
-  ``ctypes`` callback object for each method the handler overrides.
-- ``LogRead.iter`` allocates a ``bytes`` per record and a 64 KiB buffer
-  per iterator, as ``LogRead::iter`` does in Rust.
-
-A complete Python program
--------------------------
-
-Writing a log and reading it back:
-
-.. code-block:: python
-
-    import tempfile
-    import tcslog
-
-    class Counting(tcslog.WriteCallbacks):
-        # A real send must leave no file at the path it is given; this
-        # program reads the log back below, so it only counts.
-        def __init__(self):
-            self.sent = 0
-
-        def send(self, path):
-            self.sent += 1
-
-    log_dir = tempfile.mkdtemp()
-    seg_size_max = tcslog.segment_file_header_len() + 4096
-
-    with tcslog.LogWrite(log_dir, "seg-", ".tcslog", seg_size_max,
-                         tcslog.Format.VARIABLE_TS_RC, Counting()) as w:
-        for msg in ("attitude nominal", "battery 71 percent"):
-            w.write_str(msg)
-        w.flush()
-
-    buf = bytearray(256)        # allocated once, reused for every read
-    with tcslog.LogRead(log_dir, "seg-", ".tcslog") as r:
-        while True:
-            try:
-                res = r.read(buf)
-            except tcslog.Eof:
-                break
-            except (tcslog.SessionEnd, tcslog.ReadTruncated,
-                    tcslog.ReadOverflow):
-                continue
-            print(res.record_count, buf[:res.n].decode())
-
-A longer one, the counterpart of ``downlink.c``, is
-``tcslog-py/examples/downlink.py``; ``bin/run-python-example`` runs it
-against a temporary directory. ``make python-test`` runs the package's
-tests, which drive it through the scenarios the C/C++ smoke test
-drives the binding through.
+    The record iterator reads a record's payload into a 64 KiB buffer by
+    default, its data header being read separately, and returns a longer
+    record cut short and marked as truncated; ``read`` with a caller's
+    buffer reports ``ReadOverflow`` instead. ``tcslog-dump``, in
+    tcslog-tools, reads into 64 KiB as well, and its ``--rec-size``
+    option takes an unsigned integer, at least 1, that is the largest
+    payload in bytes it reads without truncation. A reader lists the
+    log's files once, when it is opened, so it doesn't see files written
+    after that.
+
+One writer per log
+    Nothing locks a log. A new ``LogWrite`` first hands every segment
+    file already in the log to ``send``, so a second writer on the same
+    directory, prefix and suffix would send away the files of the first.
+
+File names
+    A segment file's name is the prefix, a 19-character identifier and
+    the suffix, and the prefix and the suffix are at most 16 characters
+    (``PREFIX_SUFFIX_MAX_CHARS``) each, so a name is at most 51
+    characters. A longer prefix or suffix is refused with
+    ``NameTooLong``, and one holding ``/`` or ``\`` with
+    ``PathDelimiterNotAllowed``.
+    The file system must be able to create a file only if it doesn't
+    already exist, as Tcslog names new files that way.
 
 Theory of Operation
 ===================
@@ -2720,48 +2990,385 @@ leaves it unable to continue. A caller may therefore treat
 ``ReadTruncated`` as news about the telemetry rather than as a failure of
 the reader, and simply read again.
 
-What a caller should do with each outcome
-=========================================
+Troubleshooting
+===============
 
-Reading a log produces one of six outcomes. What each asks of a caller
-follows; that the reader is always fit to continue is the subject of
-`Progress is guaranteed`_.
+Each entry starts with what you see, and says what it means and what to
+do. `What a caller should do with each outcome`_ covers the errors a
+program meets while it runs, and `Results and errors`_ lists them all.
 
-``Ok``
-    A whole record. Use ``n`` bytes of the buffer.
+Installing it
+-------------
 
-``SessionEnd``
-    Writing was interrupted here, deliberately or by a fault. Record
-    numbering restarts after this point, so anything downstream counting
-    records should be told. Read again for the next session's first
-    record.
+``Unable to locate package tcslog_0.7.0-1_amd64.deb``
+    ``apt`` was given the file's name without a path. Give the path:
+    ``sudo apt install ./tcslog_0.7.0-1_amd64.deb``.
 
-``ReadTruncated``
-    Telemetry was lost. ``lost`` files are missing, or the damage was
-    inside a file that survived if it is zero. The first ``n`` bytes of
-    the buffer are real telemetry from the record that was cut short and
-    may be used, marked so they cannot be mistaken for a whole record.
-    Read again; the reader recovers.
+``Package tcslogc was not found in the pkg-config search path.``
+    The shell was started before the package was installed, so
+    ``/opt/tcs/lib/pkgconfig`` isn't on its ``PKG_CONFIG_PATH``: log out
+    and in again, or run ``. /etc/profile.d/tcslog.sh``. For a copy
+    installed without the package's hooks, set
+    ``PKG_CONFIG_PATH=/opt/tcs/lib/pkgconfig``.
 
-``ReadOverflow``
-    The record did not fit. The first ``n`` bytes of the buffer are the
-    front of it; the rest is gone. If this happens, the buffer is too
-    small for this log. Read again for the next record.
+``ERROR: No matching distribution found for tcslog``, from pip
+    PyPI publication is pending. Take the Python package from the .deb
+    or RPM, or install it from a checkout, as `For Python`_ says.
 
-``Eof``
-    The log is finished.
+``ModuleNotFoundError: No module named 'tcslog'``
+    The Python running isn't the system's, whose path the package's
+    ``tcslog.pth`` extends: most often it is a virtual environment's.
+    In the environment, run ``pip install ./tcslog-py`` from a checkout,
+    or set ``PYTHONPATH=/opt/tcs/lib/python3/site-packages``.
 
-``IoError``
-    The storage itself failed. Read again: the reader gives up the file
-    it was on and resynchronizes. Persistent errors from every file mean
-    the storage, not the log, needs attention.
+Building a program
+------------------
 
-Taken together, these reduce to one rule: read again until ``Eof``. Every
-other outcome is news about the telemetry -- a session boundary, a loss, a
-buffer too small, a bad sector -- and none of them is a reason to stop
-reading or to do anything to the reader first. A caller can write one loop
-that reads until the log is finished and treats everything else as an
-annotation on the records it got.
+``fatal error: tcslogc.h: No such file or directory``
+    The compiler wasn't given the header's directory. Build with
+    ``$(pkg-config --cflags --libs tcslogc)``, as `For C and C++`_
+    shows.
+
+``error while loading shared libraries: libtcslogc.so.1: cannot open shared object file``
+    The loader can't find the library. The package's
+    ``/etc/ld.so.conf.d/tcslog.conf`` tells it where; for a copy
+    installed without it, set ``LD_LIBRARY_PATH=/opt/tcs/lib``.
+
+Running a program
+-----------------
+
+``Error: TimerResolutionZero``, from a Rust program
+    The tcslog crate was built without a timer resolution, so it won't
+    open a log for writing. Set ``TIMER_RESOLUTION``, in
+    ``.cargo/config.toml`` or the environment, and build again; see `The
+    timer resolution`_. The packages' library was built with one, so C,
+    C++ and Python programs don't meet this.
+
+``ClockError``
+    The system's clock reads the UNIX epoch or earlier: it hasn't been
+    set. Set it before opening a log; see `The real-time clock must be
+    set`_.
+
+``InvalidPathname``: ``directory, prefix, or suffix cannot name a log``
+    The directory doesn't exist, or isn't a directory. A writer doesn't
+    make it: make it first, as ``write-log.py`` does with
+    ``os.makedirs``.
+
+``NoSegmentFiles``: ``no segment files``, opening a reader
+    No file in the directory is named with that prefix and suffix. Check
+    them against the files' names: in ``tlm-18ef-f418-51e5-5d06.seg``,
+    the prefix is ``tlm-`` and the suffix ``.seg``, each with its
+    punctuation.
+
+``SegSizeTooSmall``: ``segment size leaves no room for a record``
+    The segment file size given to the writer leaves no room for one
+    record's data header after its own header. Give the header's length
+    plus the room for records, as
+    ``segment_file_header_len() + 64`` does; `Choosing a segment file
+    size`_ says how to choose.
+
+Building from the Source
+========================
+
+Build tcslog yourself to work on it, or where no package serves. A Rust
+program needs none of this: it takes the crate from crates.io, as `With
+cargo, for Rust`_ says.
+
+Requirements
+------------
+
+A Rust toolchain of version 1.75 or later. Tcslog depends on nothing
+outside the standard library except a small error-handling helper, so
+using the crate needs nothing else installed. Building this repository
+-- the C library, the documents, the tests and the packages -- needs
+more, which ``make install-tools`` installs: it is
+``bin/install-tools``, which uses apt-get or dnf, and which a container
+can run as root too. ``DRY_RUN=1`` shows the commands and runs none, and
+``PACKAGING=0`` leaves out the packaging tools. It says what it cannot
+install: a Rust older than 1.75, a Python older than 3.11 (the Python
+package itself runs on 3.8; building and checking need 3.11, for
+tcs-helpers' ``tomllib``), and the checkouts below. tcslog needs nothing
+of TCSpecial's, and is used with it or on its own.
+
+Building and testing
+--------------------
+
+1. Install the tools, and clone the two checkouts the tests and the
+   packaging use beside this one::
+
+      make install-tools
+      git clone https://github.com/vomlehn/tcs-helpers.git ../tcs-helpers
+      git clone https://github.com/vomlehn/tcslog-tools.git ../tcslog-tools
+
+2. Say the machine's timer resolution, which the writer is built with
+   and nothing guesses (see `The timer resolution`_): copy the example,
+   whose 1 ns is a fine place to start, or give ``TIMER_RESOLUTION=<ns>``
+   on each make or cargo line. A library built without one -- and so a
+   package built without one -- builds, but refuses to open a log for
+   writing, and ``make test`` fails::
+
+      cp .cargo/config.toml.example .cargo/config.toml
+
+3. Build, test and check::
+
+      make build        # the crates, the C library, tcslog-gen, and docs/'s HTML
+      make test         # every test: Rust, the C/C++ and Python bindings, test/
+      make check        # clippy, rustfmt, ruff, mypy, the README, the names
+
+``make build`` compiles the library, ``tcslogc`` (``libtcslogc.so`` and
+``.a``), and ``tcslog-gen``, and builds the user documentation under
+``docs/``. The two checkouts beside this one are what ``make test`` and
+``make check`` use: tcs-helpers' make rules and name check, and
+tcslog-tools' readers, which the error-recovery suite under ``test/``
+drives; installing and packaging use tcs-helpers too. ``bin/tcslog-tool``
+finds the tcslog-tools checkout, expecting ``../tcslog-tools``;
+``TCSLOG_TOOLS`` points it elsewhere. The rest of the targets, each
+described below or by ``make help``::
+
+    make header        # regenerate tcslogc.h with cbindgen
+    make readme        # regenerate tcslog/README.md with cargo-rdme
+    make docs          # the HTML under docs/ alone
+    make capi-test     # the C/C++ binding's test
+    make capi-memcheck # it again under the sanitizers
+    make python-test   # the Python package's tests
+    make fuzz          # the fuzz targets, on a nightly toolchain with cargo-fuzz
+    make cross-check   # type-check for Windows, after
+                       # `rustup target add x86_64-pc-windows-gnu`
+    make format        # format the Rust and Python
+    make release       # test, then build optimised into target/release
+    make hooks         # have git run tcs-helpers' pre-commit hook
+    make clean         # remove what was built
+
+Beyond the tests
+----------------
+
+``make test`` answers whether a scenario still produces what it produced
+before, which is not the same as whether what it produces is right.
+``bin/verify-helper`` is for the second question: name any of the
+scenarios under ``test/`` and it shows each one's segment files as the
+reader will find them, then the records the reader made of them, pausing
+after each until ENTER::
+
+    ./bin/verify-helper combined_12-10 corrupt_12-10
+
+``make fuzz`` goes past the scenarios anyone thought of: two cargo-fuzz
+targets under ``fuzz/`` damage real logs and build logs from arbitrary
+bytes, and require that the reader never panics, always reaches the end,
+and -- when the damage only removes bytes -- never returns a record that
+was not written. It needs a nightly toolchain and ``cargo install
+cargo-fuzz``; ``FUZZ_TIME`` sets the seconds per target, 60 by default,
+and CI runs it on every push.
+
+The C/C++ binding
+-----------------
+
+``tcslogc/include/tcslogc.h`` is generated from ``tcslogc/src/lib.rs``
+by ``cbindgen`` and is not written by hand: ``make header`` regenerates
+it and ``make check`` fails if it is out of date, the same arrangement
+``tcslog/README.md`` has with the library's doc comment. That needs a
+tool ``cargo`` does not ship: ``cargo install cbindgen``.
+
+``./bin/run-capi-example``, or ``./bin/run-capi-example --cxx`` for C++,
+builds ``tcslogc/examples/downlink.c`` against the header, runs it
+against a temporary directory, and shows what is left. The example
+writes telemetry twice: once with a ``send`` callback that renames each
+filled segment file out of the log's namespace, which is what a vehicle
+does with telemetry it has downlinked, and once with no callback at all,
+which is what a log looks like before a ground station comes into view.
+It then reads back what remains.
+
+``make capi-test`` compiles ``tcslogc/examples/smoke.c`` against the
+header, once as C and once as C++, links the staticlib, and drives ten
+scenarios through the ABI -- a round trip, the fixed format, a refused
+format tag, a record too large for the buffer, a segment file deleted
+from the middle of the log, a ``send`` callback that refuses, a cleared
+log, the resolution callback, two writers with two contexts, and null
+arguments. ``make test`` runs it, because it is the only test that would
+catch a header describing the wrong argument order -- the Rust unit
+tests in ``tcslogc`` call the same functions as Rust.
+``tcslogc/examples/wrapper.cpp`` tests the C++ classes the same way.
+
+``make capi-memcheck`` runs the same program, as C and as C++, under the
+address and undefined-behaviour sanitizers, which is what checks the
+handles for leaks and double frees: they are boxed in Rust and released
+from C, and nothing else here would notice a close that leaked one. It
+is not part of ``make test``, needing a compiler that has the
+sanitizers.
+
+The Python package
+------------------
+
+``./bin/run-python-example`` runs ``tcslog-py/examples/downlink.py``,
+the Python counterpart of ``downlink.c``. ``make python-test`` runs the
+package's tests, which drive it through the scenarios ``smoke.c`` drives
+the C/C++ binding through; ``make test`` includes them.
+
+The package is fully typed and ships ``py.typed``, so a type checker
+reads its annotations. ``make check`` holds it to ``ruff check``, ``ruff
+format``, and ``mypy --strict``, as it holds the crates to clippy and
+rustfmt. ``make install-tools`` installs both; where it cannot, or to
+use other versions, put them in a virtual environment and point ``make``
+at them::
+
+    python3 -m venv ~/.venvs/tcslog-lint
+    ~/.venvs/tcslog-lint/bin/pip install ruff mypy
+    make check RUFF=~/.venvs/tcslog-lint/bin/ruff MYPY=~/.venvs/tcslog-lint/bin/mypy
+
+The documentation
+-----------------
+
+``tcslog/README.md`` is not written by hand. It is generated from the
+library's own documentation in ``tcslog/src/lib.rs``, so the two cannot
+drift: ``make readme`` regenerates it and ``make check`` fails if it is
+out of date. Edit the doc comment, not the README. The whole of it is
+generated, so what the README says is also what docs.rs shows. That
+needs a tool ``cargo`` does not ship: ``cargo install cargo-rdme``.
+
+There are two documents under ``docs/``, and they are easy to confuse.
+This manual, ``docs/manual.rst``, is the user guide: what the library
+does, how to call it, and how it behaves. ``docs/design.rst`` is the
+specification. The sources were originally generated from it as a
+Claude Code prompt, which is where its old name,
+``docs/tcslog-prompt.rst``, came from, but it no longer generates
+anything; it is read rather than run. Both documents are maintained by
+hand, and a change in behaviour belongs in both.
+``docs/tcslog-prompt.rst`` is a deprecated stub that records the rename
+and nothing else. ``make -C docs`` renders them to HTML.
+
+Installing what you built
+-------------------------
+
+Installing and packaging use tcs-helpers
+(https://github.com/vomlehn/tcs-helpers), the packaging scripts and make
+rules the TCS projects share, from a checkout of it beside this one: clone
+it there first, with ``git clone https://github.com/vomlehn/tcs-helpers.git
+../tcs-helpers``. It is used where it is, never installed, and
+``TCS_HELPERS=<path>`` names a checkout elsewhere. ``make tcs-helpers``
+checks that it is there and new enough, which installing and packaging do
+first.
+
+``make install`` builds both packages, described below, as you, and
+then installs the one this system takes with its own installer: the
+.deb with ``apt-get`` on Debian and Ubuntu, the RPM with ``dnf``, or
+``yum`` where there is no dnf, on Fedora and Red Hat's, and with
+``zypper`` on SUSE's, each of which installs what the package depends
+on too. Only the installer runs as root, under ``sudo``, which asks for
+your password then; ``SUDO=<command>`` names another, and nothing is
+used when make runs as root. ``make uninstall`` removes the package with
+the same installer::
+
+    make install                # build the packages, install this system's
+    make install DRY_RUN=1      # show what install would do; change nothing
+    make uninstall              # remove the package
+    make uninstall DRY_RUN=1    # show what uninstall would do
+
+``DRY_RUN=1`` runs the installer's own mode for showing what it would
+do -- ``apt-get -s``, ``dnf --assumeno``, ``zypper --dry-run`` -- without
+sudo, so that nothing is installed or removed. Which system this is
+comes from the ``ID`` and ``ID_LIKE`` of ``/etc/os-release``, not from
+which tools are present, since a Debian system may have ``rpm`` too. On
+a system it does not know, ``make install`` stops and says so; there,
+or to install the other kind, ``PACKAGE_FORMAT=deb`` or
+``PACKAGE_FORMAT=rpm`` chooses the kind and ``INSTALLER=<command>`` the
+installer, one of ``apt-get``, ``apt``, ``dpkg``, ``dnf``, ``yum``,
+``zypper`` and ``rpm``. If the kind the system takes was not built,
+because ``dpkg-deb`` or ``rpmbuild`` is missing, it stops, saying which
+to install.
+
+Or copy the files into place straight from the repository root, without
+a package, for development, which is what ``make install`` once did::
+
+    sudo make install-files             # under /opt/tcs, nothing in /etc
+    sudo make install-files HOOKS=1     # with the three files above
+    make install-files PREFIX=$HOME/tcs # somewhere of your own
+    make install-files DESTDIR=/tmp/stage
+
+``DESTDIR`` stages the copy, and ``make uninstall-files`` removes it
+again, honouring the same variables; ``make install`` takes neither, and
+stops if given one. ``make install-files`` strips as the packages do,
+and ``STRIP=0`` keeps it from doing so. The hooks are left out unless
+``HOOKS=1`` asks for them, so that a copy touches nothing in
+``/etc`` its installer did not mean it to, and they need the default
+``PREFIX``, since they name ``/opt/tcs``. Then build against it as `For
+C and C++`_ and `For Python`_ say.
+
+Packages
+--------
+
+``make deb`` and ``make rpm`` build the two packages in
+``build/packages``, ``tcslog_<version>-1_<arch>.deb`` and
+``tcslog-<version>-1.<arch>.rpm`` and the same for ``tcslog-gen``, and
+``make packages`` builds both kinds. The ``1`` is the package's release,
+for a package rebuilt from the same source; ``DEB_REVISION`` sets it for
+both. Each package's two kinds are made from one copy of its files into
+``build/stage/<package>`` (``make stage``, with ``make
+install-tcslog`` and ``make install-tcslog-gen``), so they hold the same
+files. Building them
+needs, besides cargo and ``cbindgen``, Python's ``pip`` and
+``setuptools``, ``rst2html`` from docutils, and ``dpkg-shlibdeps`` from
+dpkg-dev. ``make rpm`` needs ``rpmbuild``,
+which Debian has as ``sudo apt install rpm``; where it is missing it
+says so and builds nothing, without failing, as ``make deb`` does
+without ``dpkg-deb``, so that ``make packages`` builds what it can.
+
+That copy strips what it installs, unless ``STRIP=0``: ``tcslog-gen``
+and the shared library with ``strip --strip-unneeded``, which leaves
+only the symbols a program is linked against, and the static library
+with ``strip --strip-debug``, which removes only debugging information,
+since a program linking it needs the rest. The RPM is kept from
+stripping on its own, so that it and the .deb hold the same bytes.
+``make packages STRIP=0`` builds both unstripped, for a debugger: about
+25 MB installed rather than 16.
+
+The .deb also carries what Debian expects of every package, outside
+``/opt/tcs`` as those files are: ``/usr/share/doc/tcslog/copyright``,
+in Debian's machine-readable format, and ``changelog.Debian.gz``, both
+made as the package is built, from ``LICENSE-MIT`` and the version;
+lintian's overrides, in ``/usr/share/lintian/overrides/tcslog``; and a
+trigger that has dpkg run ``ldconfig`` once the library is installed or
+removed. The RPM says the same in its own ``License``, ``%changelog``,
+``%post`` and ``%postun``. An example that is a script, starting with
+``#!``, is installed executable.
+
+``make lint-packages`` checks the packages ``make packages`` built with
+lintian and rpmlint, and the shell scripts they run or install with
+shellcheck: the hooks and ``tcslog-gen-links`` as the stage has them, the
+.deb's maintainer scripts, the packaging scripts and
+``bin/make-releases``. It skips, in a line, any of the three that is
+not installed, and fails on any finding that is not overridden. What is
+overridden is intended, and says why: for lintian in
+``packaging/deb/<package>/lintian-overrides``, which each .deb carries, and
+for rpmlint in ``packaging/rpm/rpmlint.toml``, which is not shipped.
+
+``make portable-packages`` builds the packages in a Podman container on
+Ubuntu 22.04, so that they install on systems as old as that, and ``make
+publish-release`` publishes them as a GitHub release with ``gh``: both
+are tcs-helpers', whose README says what they need.
+
+Running the sample
+------------------
+
+The ``sample`` example writes a small demonstration log, so that it and
+``tcslog-dump`` form a runnable pair for someone meeting the crate for
+the first time. It is an example of the library crate, so it needs no
+separate build step and is compiled by ``cargo test`` along with
+everything else.
+
+It takes the log directory, prefix, and suffix as positional arguments,
+in that order -- the same three ``tcslog-dump`` takes, so a log written
+by one is read back by the other::
+
+    cargo run --example sample -- /tmp/demo demo- .seg --verbose
+    ./bin/tcslog-tool tcslog-dump /tmp/demo demo- .seg --verbose
+
+``bin/run-sample`` does the same against a temporary directory, lists
+the segment files it wrote, and deletes the directory afterwards::
+
+    ./bin/run-sample --verbose
+
+The example's source, ``tcslog/examples/sample.rs``, is the shortest
+complete illustration of the writing side: the segment size it picks,
+the callbacks it supplies, and what it does with the session ID.
 
 See Also
 ========
@@ -2780,3 +3387,4 @@ See Also
     tcslog-dump and tcslog-dumphdr, the command-line programs that read the
     logs Tcslog writes: one prints the records a whole log yields, the other
     one segment file's header.
+
