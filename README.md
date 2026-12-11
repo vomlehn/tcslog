@@ -48,8 +48,8 @@ RPM packages, which hold the C/C++ library and the Python package, are on
 [GitHub](https://github.com/vomlehn/tcslog/releases/tag/v0.7.0). PyPI
 publication of the Python package is pending.
 
-Installing
-----------
+Installation
+------------
 For C, C++ and Python, install the package from the
 [v0.7.0 release](https://github.com/vomlehn/tcslog/releases/tag/v0.7.0),
 giving its path, `./` included:
@@ -69,6 +69,14 @@ cargo add tcslog@0.7
 
 For Python, `pip install tcslog` once it is on PyPI; PyPI publication is
 pending, and until then the package comes with the .deb and RPM.
+The `tcslog-gen` package, which makes test logs, installs a check of its
+program, which takes a few seconds and needs no `sudo`: it prints `ok:`
+or `FAIL:` for each check, and exits 0 if all passed:
+
+```sh
+/opt/tcs/libexec/check/tcslog-gen
+```
+
 [Installing](https://vomlehn.github.io/tcslog/docs/manual.html#installing),
 in the manual, says where everything goes, how to check it, and how to
 install from a checkout.

@@ -243,7 +243,7 @@
 <li><a href="#languages" id="toc-languages">Languages</a></li>
 <li><a href="#memory" id="toc-memory">Memory</a></li>
 <li><a href="#status" id="toc-status">Status</a></li>
-<li><a href="#installing" id="toc-installing">Installing</a></li>
+<li><a href="#installation" id="toc-installation">Installation</a></li>
 <li><a href="#getting-started" id="toc-getting-started">Getting
 started</a></li>
 <li><a href="#commands" id="toc-commands">Commands</a></li>
@@ -296,7 +296,7 @@ and its .deb and RPM packages, which hold the C/C++ library and the
 Python package, are on <a
 href="https://github.com/vomlehn/tcslog/releases/tag/v0.7.0">GitHub</a>.
 PyPI publication of the Python package is pending.</p>
-<h1 id="installing">Installing</h1>
+<h1 id="installation">Installation</h1>
 <p>For C, C++ and Python, install the package from the <a
 href="https://github.com/vomlehn/tcslog/releases/tag/v0.7.0">v0.7.0
 release</a>, giving its path, <code>./</code> included:</p>
@@ -308,7 +308,12 @@ the machine’s timer resolution when it is built, as the manual says:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> add tcslog@0.7</span></code></pre></div>
 <p>For Python, <code>pip install tcslog</code> once it is on PyPI; PyPI
 publication is pending, and until then the package comes with the .deb
-and RPM. <a
+and RPM. The <code>tcslog-gen</code> package, which makes test logs,
+installs a check of its program, which takes a few seconds and needs no
+<code>sudo</code>: it prints <code>ok:</code> or <code>FAIL:</code> for
+each check, and exits 0 if all passed:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/opt/tcs/libexec/check/tcslog-gen</span></span></code></pre></div>
+<p><a
 href="https://vomlehn.github.io/tcslog/docs/manual.html#installing">Installing</a>,
 in the manual, says where everything goes, how to check it, and how to
 install from a checkout.</p>
@@ -325,7 +330,7 @@ href="https://vomlehn.github.io/tcslog/docs/manual.html#troubleshooting">Trouble
 a log and a segment file’s header, are <a
 href="https://github.com/vomlehn/tcslog-tools">tcslog-tools</a>, in its
 own repository, as they only read a log:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> install <span class="at">--locked</span> tcslog-tools</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> install <span class="at">--locked</span> tcslog-tools</span></code></pre></div>
 <h1 id="integration-with-cfs-and-f">Integration with cFS and F´</h1>
 <p>Work is under way on using Tcslog with NASA’s core Flight System
 (cFS), as a cFS library whose filled segments go down through CFDP, and
@@ -357,13 +362,13 @@ index</a>.</p>
 <h1 id="building">Building</h1>
 <p>From a checkout, with the two checkouts the tests and the packaging
 use beside it:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcs-helpers.git ../tcs-helpers</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcslog-tools.git ../tcslog-tools</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> install-tools</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> .cargo/config.toml.example .cargo/config.toml</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> build</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> check</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcs-helpers.git ../tcs-helpers</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/vomlehn/tcslog-tools.git ../tcslog-tools</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> install-tools</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> .cargo/config.toml.example .cargo/config.toml</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> build</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> check</span></code></pre></div>
 <p><a
 href="https://vomlehn.github.io/tcslog/docs/manual.html#building-from-the-source">Building
 from the Source</a>, in the manual, says what each step needs and does,

@@ -285,6 +285,7 @@ code, installs:
    ``bin/tcslog-gen``                              writes test logs
    ``sbin/tcslog-gen-links``                       links it into
                                                    ``/usr/local/bin``
+   ``libexec/check/tcslog-gen``                    checks the installation
    ``share/doc/tcslog-gen/``                       licences and notices
    ``share/examples/tcslog/``                      the examples
    ==============================================  =============================
@@ -322,6 +323,23 @@ never run for you: removing the package removes its links, from
 choice being the administrator's. After ``make install``, ``sudo make
 links`` and ``sudo make unlinks`` do the same, with ``LINKDIR`` naming
 the directory.
+
+Checking the installation
+-------------------------
+
+The ``tcslog-gen`` package installs a check of its program, which
+anyone can run once it is installed, with no ``sudo``, network or
+display::
+
+    /opt/tcs/libexec/check/tcslog-gen
+
+It has ``tcslog-gen`` give its version, write a chain of three records
+and refuse a record format it does not know, in a temporary directory it
+removes. Each check prints a line, ``ok: <program> <what>`` or ``FAIL:
+<program> <what>: <why>`` followed by the program's last lines of
+output; a summary ends it. It exits 0 if every check passed, 1 if any
+failed, and 2 if the program is missing. A failure usually means the
+package was damaged: install it again.
 
 For C and C++
 -------------
