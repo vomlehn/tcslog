@@ -1,0 +1,12 @@
+# The style of the C and C++ in this repository: the Linux kernel's indentation
+# -- hard tabs, 8 columns wide, and spaces only for alignment within a line --
+# and an 80-column limit, a tab counting 8, as .editorconfig says too. Braces
+# open on the line they follow, as the code here always has.
+BasedOnStyle: Google
+ColumnLimit: 80
+IndentWidth: 8
+ContinuationIndentWidth: 8
+ConstructorInitializerIndentWidth: 8
+AccessModifierOffset: -8
+TabWidth: 8
+UseTab: ForContinuationAndIndentation
