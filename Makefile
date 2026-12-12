@@ -50,10 +50,11 @@ STRIP   ?= 1
 # TCS_HELPERS names another, used where it is rather than installed.
 # Installing and packaging check it first: see the tcs-helpers target.
 TCS_HELPERS ?= $(abspath $(CURDIR)/../tcs-helpers)
-TCS_HELPERS_REQUIRED := 0.15.0
+TCS_HELPERS_REQUIRED := 0.20.0
 
 BINDIR  := $(DESTDIR)$(PREFIX)/bin
 SBINDIR := $(DESTDIR)$(PREFIX)/sbin
+CHECKDIR := $(DESTDIR)$(PREFIX)/libexec/check
 INCDIR  := $(DESTDIR)$(PREFIX)/include
 LIBDIR  := $(DESTDIR)$(PREFIX)/lib
 PCDIR   := $(LIBDIR)/pkgconfig
@@ -437,6 +438,8 @@ install-tcslog-gen: tcs-helpers
 		$(TCS_HELPERS)/packaging/links.sh.in \
 		> $(SBINDIR)/tcslog-gen-links
 	chmod 755 $(SBINDIR)/tcslog-gen-links
+	$(MAKE_CHECK) tcslog-gen $(PREFIX) "$(PROGRAMS)" \
+		packaging/check/tcslog-gen.sh $(CHECKDIR)/tcslog-gen
 	install -D -m 644 -t $(GEN_DOCDIR) LICENSE-APACHE LICENSE-MIT
 	$(THIRD_PARTY_NOTICES) . $(GEN_DOCDIR)/THIRD-PARTY-NOTICES \
 		tcslog-gen tcslog-gen
@@ -460,7 +463,8 @@ install-tcslog-gen: tcs-helpers
 uninstall-files:	## Remove what install-files put under PREFIX
 	@echo "Removing tcslog and tcslog-gen from $(DESTDIR)$(PREFIX)..."
 	-$(SBINDIR)/tcslog-gen-links --remove --dir $(LINKDIR)
-	$(RM) $(addprefix $(BINDIR)/,$(PROGRAMS)) $(SBINDIR)/tcslog-gen-links
+	$(RM) $(addprefix $(BINDIR)/,$(PROGRAMS)) $(SBINDIR)/tcslog-gen-links \
+		$(CHECKDIR)/tcslog-gen
 	$(RM) $(INCDIR)/tcslogc.h
 	$(RM) $(LIBDIR)/$(SONAME) $(LIBDIR)/libtcslogc.so \
 		$(LIBDIR)/libtcslogc.a $(PCDIR)/tcslogc.pc
@@ -512,6 +516,10 @@ lint-packages: tcs-helpers
 links: tcs-helpers
 .PHONY: unlinks
 unlinks: tcs-helpers
+.PHONY: check-stage
+check-stage: tcs-helpers
+.PHONY: check-installed
+check-installed: tcs-helpers
 endif
 
 # Clean build artifacts

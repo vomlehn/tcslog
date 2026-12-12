@@ -60,6 +60,12 @@ jobs:
       - name: make capi-memcheck
         working-directory: tcslog
         run: make capi-memcheck
+      # tcslog-gen installed into its stage, as packaging does, and its
+      # installation check run there. The tcslog package has no programs
+      # to check, and staging it needs maturin, which is not installed.
+      - name: make check-stage
+        working-directory: tcslog
+        run: make check-stage PACKAGES=tcslog-gen
 
   clang:
     name: C/C++ binding under clang

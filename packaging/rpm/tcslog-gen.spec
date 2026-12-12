@@ -57,11 +57,14 @@ fi
 %dir /opt/tcs
 %dir /opt/tcs/bin
 %dir /opt/tcs/sbin
+%dir /opt/tcs/libexec
+%dir /opt/tcs/libexec/check
 %dir /opt/tcs/share
 %dir /opt/tcs/share/doc
 %dir /opt/tcs/share/examples
 /opt/tcs/bin/tcslog-gen
 /opt/tcs/sbin/tcslog-gen-links
+/opt/tcs/libexec/check/tcslog-gen
 %doc /opt/tcs/share/doc/tcslog-gen/
 /opt/tcs/share/examples/tcslog/
 %config(noreplace) /etc/profile.d/tcslog-gen.sh
