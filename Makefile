@@ -50,6 +50,9 @@ STRIP   ?= 1
 # TCS_HELPERS names another, used where it is rather than installed.
 # Installing and packaging check it first: see the tcs-helpers target.
 TCS_HELPERS ?= $(abspath $(CURDIR)/../tcs-helpers)
+# The head pandoc includes in each page it makes, which tcs-helpers
+# shares among the projects: table cells top-aligned.
+PANDOC_HEAD = $(TCS_HELPERS)/pages/pandoc-head.html
 TCS_HELPERS_REQUIRED := 0.20.0
 
 BINDIR  := $(DESTDIR)$(PREFIX)/bin
@@ -158,6 +161,7 @@ docs:
 # top, which GitHub Pages serves from this directory.
 index.html: README.md
 	pandoc --standalone --shift-heading-level-by=-1 --toc --toc-depth=3 \
+		--include-in-header=$(PANDOC_HEAD) \
 		--metadata toc-title="Table of Contents" \
 		--metadata pagetitle=tcslog README.md -o index.html
 
@@ -165,12 +169,14 @@ index.html: README.md
 # the crate's, generated from its doc comment, and the Python package's
 tcslog/index.html: tcslog/README.md
 	pandoc --standalone --shift-heading-level-by=-1 --toc --toc-depth=3 \
+		--include-in-header=$(PANDOC_HEAD) \
 		--metadata toc-title="Table of Contents" \
 		--metadata pagetitle="tcslog: the crate" tcslog/README.md \
 		-o tcslog/index.html
 
 tcslog-py/index.html: tcslog-py/README.md
 	pandoc --standalone --shift-heading-level-by=-1 --toc --toc-depth=3 \
+		--include-in-header=$(PANDOC_HEAD) \
 		--metadata toc-title="Table of Contents" \
 		--metadata pagetitle="tcslog: the Python package" \
 		tcslog-py/README.md -o tcslog-py/index.html

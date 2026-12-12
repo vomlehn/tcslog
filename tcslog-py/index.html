@@ -232,6 +232,14 @@
     code span.vs { color: #4070a0; } /* VerbatimString */
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
+  <!-- The head every TCS page pandoc makes includes, with pandoc's
+       --include-in-header: table cells are top-aligned, the user's strong
+       preference, where pandoc's own styles leave them to the browser,
+       which centres them. Pages made by docutils' rst2html top-align their
+       cells already. -->
+  <style>
+  td, th { vertical-align: top; }
+  </style>
 </head>
 <body>
 <header id="title-block-header">
