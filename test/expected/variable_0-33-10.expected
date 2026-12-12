@@ -322,5 +322,5 @@
     sequence:   40
     #20 123456789 123456789 1234 (28 bytes)
 
-read 18 message(s) across 38 file(s)
+read 18 record(s) across 38 file(s)
 3 segment file(s) lost

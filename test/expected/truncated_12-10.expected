@@ -67,4 +67,4 @@
     sequence:   7
     #5 123456789 (12 bytes)
 
-read 4 message(s) across 8 file(s)
+read 4 record(s) across 8 file(s)

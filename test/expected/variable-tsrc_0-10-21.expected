@@ -185,5 +185,5 @@
     sequence:   23
     #20 12345 (9 bytes, ts=<ts>, rc=20)
 
-read 17 message(s) across 21 file(s)
+read 17 record(s) across 21 file(s)
 3 segment file(s) lost

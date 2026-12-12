@@ -121,5 +121,5 @@
     sequence:   15
     #10 12345678 (12 bytes)
 
-read 8 message(s) across 14 file(s)
+read 8 record(s) across 14 file(s)
 2 segment file(s) lost
