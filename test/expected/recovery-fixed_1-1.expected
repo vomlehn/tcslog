@@ -18,5 +18,5 @@
     -- 2 missing segment file(s); resynchronizing --
     # (1 bytes)
 
-read 2 message(s) across 2 file(s)
+read 2 record(s) across 2 file(s)
 3 segment file(s) lost

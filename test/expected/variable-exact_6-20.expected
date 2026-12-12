@@ -29,5 +29,5 @@
     #7 123 (6 bytes)
     #8 123 (6 bytes)
 
-read 6 message(s) across 3 file(s)
+read 6 record(s) across 3 file(s)
 1 segment file(s) lost

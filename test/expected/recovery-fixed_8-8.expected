@@ -26,5 +26,5 @@
     sequence:   3
     #4 12345 (8 bytes)
 
-read 3 message(s) across 3 file(s)
+read 3 record(s) across 3 file(s)
 1 segment file(s) lost

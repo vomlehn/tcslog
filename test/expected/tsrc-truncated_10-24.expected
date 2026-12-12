@@ -60,4 +60,4 @@
     sequence:   6
     #6 1234567 (10 bytes, ts=<ts>, rc=6)
 
-read 5 message(s) across 7 file(s)
+read 5 record(s) across 7 file(s)

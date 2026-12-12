@@ -65,4 +65,4 @@
     #19 1 (5 bytes)
     #20 1 (5 bytes)
 
-read 18 message(s) across 6 file(s)
+read 18 record(s) across 6 file(s)

@@ -33,5 +33,5 @@
     #19 1 (5 bytes)
     #20 1 (5 bytes)
 
-read 9 message(s) across 3 file(s)
+read 9 record(s) across 3 file(s)
 3 segment file(s) lost
