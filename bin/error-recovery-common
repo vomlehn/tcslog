@@ -467,8 +467,14 @@ cat "$actual_file"
 # than numbered ones: whether two records share a timestamp depends on
 # the clock's granularity, so numbering them would record a distinction
 # that is not the reader's to make.
+#
+# tcslog-dump --verbose shows segment and session IDs as UTC times, while
+# file names give them as nanoseconds in hex, xxxx-xxxx-xxxx-xxxx. Each
+# time is turned back into the hex form first, so that one ID gets one
+# label wherever it appears.
 normalize() {
-    sed 's/ts=[^,)]*/ts=<ts>/g' "$1" |
+    ids_as_hex "$1" |
+        sed 's/ts=[^,)]*/ts=<ts>/g' |
         awk '
             {
                 id = "[0-9a-f][0-9a-f][0-9a-f][0-9a-f]"
@@ -486,6 +492,25 @@ normalize() {
         '
 }
 
+# Writes a dump with each segment or session ID shown as a UTC time, such
+# as 2026-12-12T01:35:42.944435108Z, given instead as the hex form file
+# names use, the nanoseconds since 1970 as xxxx-xxxx-xxxx-xxxx.
+#
+# Arguments:
+#   $1 - the dump's file
+ids_as_hex() {
+    local file="$1" t s ns hex script=""
+    local re='[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{9}Z'
+    while read -r t; do
+        s=$(date -u -d "${t%.*}Z" +%s)
+        ns=${t##*.}
+        ns=${ns%Z}
+        hex=$(printf '%016x' $((s * 1000000000 + 10#$ns)))
+        script+="s/$t/${hex:0:4}-${hex:4:4}-${hex:8:4}-${hex:12:4}/g;"
+    done < <(grep -oE "$re" "$file" | sort -u)
+    sed -e "$script" "$file"
+}
+
 # Without --verbose the tool prints records and nothing else. Nothing in
 # the stored file can show that, since the stored file is the verbose
 # form, so assert it directly rather than leave the quiet mode uncovered.
@@ -494,7 +519,7 @@ check_quiet_mode() {
     quiet_re='^(=== segment file:'
     quiet_re+='|    (segment_id|session_id|max_size|remaining|format|sequence):'
     quiet_re+='|    -- |    \(payload larger than|--- End of Session'
-    quiet_re+='|read [0-9]+ message)'
+    quiet_re+='|read [0-9]+ record)'
     quiet=$("$(dirname "$0")/tcslog-tool" tcslog-dump \
         "$TMP_DIR" "$PFX" "$SFX" ${text_flag:+"$text_flag"} \
         ${rec_size:+--rec-size "$rec_size"})

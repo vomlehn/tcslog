@@ -94,5 +94,5 @@
     sequence:   12
     #20 12345 (9 bytes)
 
-read 14 message(s) across 10 file(s)
+read 14 record(s) across 10 file(s)
 3 segment file(s) lost
